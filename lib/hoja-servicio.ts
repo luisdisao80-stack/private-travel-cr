@@ -9,22 +9,27 @@
 // choferes de planta no llevan neto; el vuelo solo importa si viene.
 
 export const HOJA_COLORS = {
-  bg: "#0b1220",
-  card: "#111a2e",
-  card2: "#15213a",
-  gold: "#c9a227",
-  text: "#f3f4f6",
-  text2: "#e5e7eb",
-  text3: "#d1d5db",
-  muted: "#9ca3af",
-  faint: "#6b7280",
-  okBg: "#0f3d2e",
-  okText: "#6ee7b7",
-  okBorder: "#10b981",
-  noBg: "#3f1d1d",
-  noText: "#fca5a5",
-  noBorder: "#ef4444",
-  plantaBg: "#1f2a44",
+  // Los colores de privatetravelcr.com y de los correos de reserva. La hoja
+  // se ve en el telefono del chofer, muchas veces al sol y a veces impresa,
+  // asi que va en claro como la web y no en oscuro.
+  bg: "#f3f4f6",
+  card: "#ffffff",
+  card2: "#fff7ed",      // naranja-50, el de los bloques destacados del sitio
+  acento: "#ea580c",     // orange-600, el acento de la web
+  onAcento: "#ffffff",   // texto encima del bloque naranja del neto
+  azul: "#1e3a8a",       // blue-900, el titulo y el bloque de planta
+  text: "#111827",
+  text2: "#374151",
+  text3: "#4b5563",
+  muted: "#6b7280",
+  faint: "#6b7280",      // el pie dice "no compartir con el cliente": tiene que leerse
+  okBg: "#dcfce7",
+  okText: "#15803d",
+  okBorder: "#16a34a",
+  noBg: "#fef2f2",
+  noText: "#991b1b",
+  noBorder: "#dc2626",
+  plantaBg: "#dbeafe",   // blue-100
 } as const;
 
 export const HOJA_WIDTH = 1080;
@@ -170,31 +175,31 @@ export function renderHojaHtml(m: HojaModel, logoSrc: string): string {
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: ${HOJA_WIDTH}px; background: ${c.bg}; }
   body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color: ${c.text}; padding: 56px 64px 48px; }
-  .top { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid ${c.gold}; padding-bottom: 28px; }
+  .top { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid ${c.acento}; padding-bottom: 28px; }
   .top img { height: 150px; }
   .top .t { text-align: right; }
-  .top .t h1 { font-size: 30px; letter-spacing: 4px; color: ${c.gold}; font-weight: 700; }
+  .top .t h1 { font-size: 30px; letter-spacing: 4px; color: ${c.azul}; font-weight: 700; }
   .top .t .f { font-size: 26px; margin-top: 10px; color: ${c.text2}; text-transform: capitalize; }
   .top .t .o { font-size: 22px; margin-top: 6px; color: ${c.muted}; }
   .chofer { margin: 34px 0 10px; font-size: 26px; color: ${c.muted}; }
-  .chofer b { color: #fff; font-size: 34px; margin-left: 10px; }
+  .chofer b { color: ${c.text}; font-size: 34px; margin-left: 10px; }
   .grid { margin-top: 26px; display: grid; grid-template-columns: 1fr; gap: 22px; }
-  .row { background: ${c.card}; border-radius: 18px; padding: 24px 28px; border-left: 8px solid ${c.gold}; }
-  .row .k { font-size: 20px; letter-spacing: 3px; color: ${c.gold}; text-transform: uppercase; }
+  .row { background: ${c.card}; border-radius: 18px; padding: 24px 28px; border-left: 8px solid ${c.acento}; }
+  .row .k { font-size: 20px; letter-spacing: 3px; color: ${c.acento}; text-transform: uppercase; }
   .row .v { font-size: 36px; font-weight: 700; margin-top: 8px; line-height: 1.2; }
   .row .s { font-size: 26px; color: ${c.text3}; margin-top: 6px; line-height: 1.3; }
   .hora { display: flex; gap: 22px; }
   .hora .row:first-child { flex: 0 0 300px; }
   .hora .row:first-child .v { font-size: 56px; }
   .extras { margin-top: 24px; background: ${c.card2}; border-radius: 18px; padding: 22px 28px; }
-  .extras .k { font-size: 20px; letter-spacing: 3px; color: ${c.gold}; text-transform: uppercase; margin-bottom: 10px; }
+  .extras .k { font-size: 20px; letter-spacing: 3px; color: ${c.acento}; text-transform: uppercase; margin-bottom: 10px; }
   .extras li { list-style: none; font-size: 27px; line-height: 1.45; padding-left: 30px; position: relative; }
-  .extras li::before { content: "•"; color: ${c.gold}; position: absolute; left: 6px; }
+  .extras li::before { content: "•"; color: ${c.acento}; position: absolute; left: 6px; }
   .bottom { margin-top: 30px; display: flex; gap: 22px; }
   .pago { flex: 1; border-radius: 18px; padding: 24px 28px; font-size: 30px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-align: center; }
   .pago.ok { background: ${c.okBg}; color: ${c.okText}; border: 2px solid ${c.okBorder}; }
   .pago.no { background: ${c.noBg}; color: ${c.noText}; border: 2px solid ${c.noBorder}; }
-  .neto { flex: 1; background: ${c.gold}; color: ${c.bg}; border-radius: 18px; padding: 24px 28px; text-align: center; }
+  .neto { flex: 1; background: ${c.acento}; color: ${c.onAcento}; border-radius: 18px; padding: 24px 28px; text-align: center; }
   .neto .k { font-size: 22px; letter-spacing: 3px; font-weight: 700; }
   .neto .v { font-size: 64px; font-weight: 800; margin-top: 2px; }
   .foot { margin-top: 34px; text-align: center; color: ${c.faint}; font-size: 20px; letter-spacing: 1px; }
@@ -221,7 +226,7 @@ ${m.extras.length ? `<div class="extras"><div class="k">Importante</div><ul>${m.
   <div class="pago ${m.pagado ? "ok" : "no"}">${m.pagado ? "SERVICIO PAGADO<br>No cobrar nada al cliente" : "PAGO PENDIENTE<br>Confirmar con Diego antes de salir"}</div>
   ${m.neto
     ? `<div class="neto"><div class="k">NETO CHOFER</div><div class="v">$${esc(m.neto)}</div></div>`
-    : `<div class="neto" style="background:${c.plantaBg};color:${c.text2}"><div class="k" style="color:${c.gold}">CHOFER DE PLANTA</div><div class="v" style="font-size:34px;margin-top:10px">Sin pago por servicio</div></div>`}
+    : `<div class="neto" style="background:${c.plantaBg};color:${c.text2}"><div class="k" style="color:${c.azul}">CHOFER DE PLANTA</div><div class="v" style="font-size:34px;margin-top:10px">Sin pago por servicio</div></div>`}
 </div>
 <div class="foot">Private Travel CR · Cualquier duda, llamar a Diego · No compartir esta hoja con el cliente</div>
 </body></html>`;

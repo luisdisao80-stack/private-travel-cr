@@ -12,9 +12,9 @@ const card: CSSProperties = {
   background: c.card,
   borderRadius: 18,
   padding: "24px 28px",
-  borderLeft: `8px solid ${c.gold}`,
+  borderLeft: `8px solid ${c.acento}`,
 };
-const k: CSSProperties = { fontSize: 20, letterSpacing: 3, color: c.gold, textTransform: "uppercase" };
+const k: CSSProperties = { fontSize: 20, letterSpacing: 3, color: c.acento, textTransform: "uppercase" };
 const v: CSSProperties = { fontSize: 36, fontWeight: 700, marginTop: 8, lineHeight: 1.2 };
 const s: CSSProperties = { fontSize: 26, color: c.text3, marginTop: 6, lineHeight: 1.3 };
 
@@ -37,14 +37,14 @@ export function HojaServicioImage({ m, logoSrc }: { m: HojaModel; logoSrc: strin
           ...row,
           alignItems: "center",
           justifyContent: "space-between",
-          borderBottom: `2px solid ${c.gold}`,
+          borderBottom: `2px solid ${c.acento}`,
           paddingBottom: 28,
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={logoSrc} alt="" style={{ height: 150, width: 343 }} />
         <div style={{ ...col, alignItems: "flex-end" }}>
-          <div style={{ fontSize: 30, letterSpacing: 4, color: c.gold, fontWeight: 700 }}>HOJA DE SERVICIO</div>
+          <div style={{ fontSize: 30, letterSpacing: 4, color: c.azul, fontWeight: 700 }}>HOJA DE SERVICIO</div>
           <div style={{ fontSize: 26, marginTop: 10, color: c.text2, textTransform: "capitalize" }}>{m.fechaTexto}</div>
           <div style={{ fontSize: 22, marginTop: 6, color: c.muted }}>{`Reserva ${m.orden}`}</div>
         </div>
@@ -53,7 +53,7 @@ export function HojaServicioImage({ m, logoSrc }: { m: HojaModel; logoSrc: strin
       {/* Chofer */}
       <div style={{ ...row, alignItems: "baseline", margin: "34px 0 10px", fontSize: 26, color: c.muted }}>
         <span>Chofer:</span>
-        <span style={{ color: "#fff", fontSize: 34, marginLeft: 10, fontWeight: 700 }}>{m.chofer}</span>
+        <span style={{ color: c.text, fontSize: 34, marginLeft: 10, fontWeight: 700 }}>{m.chofer}</span>
       </div>
 
       {/* Datos */}
@@ -87,7 +87,7 @@ export function HojaServicioImage({ m, logoSrc }: { m: HojaModel; logoSrc: strin
           <div style={{ ...k, marginBottom: 10 }}>Importante</div>
           {m.extras.map((e, i) => (
             <div key={i} style={{ ...row, fontSize: 27, lineHeight: 1.45 }}>
-              <span style={{ color: c.gold, width: 30, flexShrink: 0, paddingLeft: 6 }}>•</span>
+              <span style={{ color: c.acento, width: 30, flexShrink: 0, paddingLeft: 6 }}>•</span>
               <span style={{ flex: 1 }}>{e}</span>
             </div>
           ))}
@@ -116,13 +116,13 @@ export function HojaServicioImage({ m, logoSrc }: { m: HojaModel; logoSrc: strin
           <div>{m.pagado ? "No cobrar nada al cliente" : "Confirmar con Diego antes de salir"}</div>
         </div>
         {m.neto ? (
-          <div style={{ ...col, flex: 1, background: c.gold, color: c.bg, borderRadius: 18, padding: "24px 28px", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ ...col, flex: 1, background: c.acento, color: c.onAcento, borderRadius: 18, padding: "24px 28px", alignItems: "center", justifyContent: "center" }}>
             <div style={{ fontSize: 22, letterSpacing: 3, fontWeight: 700 }}>NETO CHOFER</div>
             <div style={{ fontSize: 64, fontWeight: 800, marginTop: 2 }}>{`$${m.neto}`}</div>
           </div>
         ) : (
           <div style={{ ...col, flex: 1, background: c.plantaBg, color: c.text2, borderRadius: 18, padding: "24px 28px", alignItems: "center", justifyContent: "center" }}>
-            <div style={{ fontSize: 22, letterSpacing: 3, fontWeight: 700, color: c.gold }}>CHOFER DE PLANTA</div>
+            <div style={{ fontSize: 22, letterSpacing: 3, fontWeight: 700, color: c.azul }}>CHOFER DE PLANTA</div>
             <div style={{ fontSize: 34, fontWeight: 800, marginTop: 10 }}>Sin pago por servicio</div>
           </div>
         )}
