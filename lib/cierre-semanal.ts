@@ -6,6 +6,10 @@
 // por la web se le paga al proveedor contra factura; uno que entró por
 // WeTravel se le paga sin factura.
 //
+// Solo entran los viajes de reservas YA PAGADAS por el cliente. Si la reserva
+// sigue pendiente, el tramo no se lista ni suma: no se le paga al proveedor un
+// viaje que todavia no se ha cobrado.
+//
 // Una semana se identifica SIEMPRE por su lunes en formato YYYY-MM-DD, que es
 // también la llave de las tablas `cierres` y `cierre_pagos`.
 import type { CartItem } from "@/lib/CartContext";
@@ -148,6 +152,12 @@ export type Cierre = {
   porProveedor: ResumenProveedor[];
   totalUsd: number;
   totalViajes: number;
+  /**
+   * Tramos despachados de la semana que quedaron FUERA porque el cliente
+   * todavia no ha pagado la reserva. No se le paga al proveedor un viaje que
+   * no se ha cobrado. Se cuentan para poder avisar, no se listan.
+   */
+  excluidosPendientes: number;
 };
 
 function neto(v: DispatchRow["neto_usd"]): number | null {
@@ -167,12 +177,17 @@ export function armarCierre(
 ): Cierre {
   const porOrden = new Map(bookings.map((b) => [b.order_number, b]));
   const viajes: ViajeCierre[] = [];
+  let excluidos = 0;
 
   for (const d of dispatch) {
     const b = porOrden.get(d.order_number);
     const delDia = (b?.items || []).filter((i) => i.date === d.fecha);
     const it = delDia[d.tramo - 1];
     const origen = b ? origenPago(b) : "Pendiente";
+    if (origen === "Pendiente") {
+      excluidos += 1;
+      continue;
+    }
     const ruta = it ? `${it.fromName} → ${it.toName}` : "—";
 
     viajes.push({
@@ -233,5 +248,6 @@ export function armarCierre(
     porProveedor,
     totalUsd: porProveedor.reduce((s, r) => s + r.montoUsd, 0),
     totalViajes: viajes.length,
+    excluidosPendientes: excluidos,
   };
 }

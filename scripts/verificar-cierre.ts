@@ -62,8 +62,10 @@ const dispatch = [
 const c = armarCierre("2026-11-23", dispatch, bookings);
 
 assert.equal(c.domingo, "2026-11-29");
-assert.equal(c.totalViajes, 4);
+assert.equal(c.totalViajes, 3, "el tramo de la reserva sin pagar NO entra");
+assert.equal(c.excluidosPendientes, 1, "pero se cuenta para poder avisar");
 assert.equal(c.totalUsd, 500.5, `total esperado 500.50, dio ${c.totalUsd}`);
+assert.ok(!c.viajes.some((v) => v.origen === "Pendiente"), "ningun viaje pendiente en la lista");
 
 const tito = c.porProveedor.find((r) => r.proveedor === "Tito")!;
 assert.equal(tito.viajes, 2);
@@ -76,13 +78,11 @@ assert.equal(churra.viajesConFactura, 0, "wetravel no lleva factura");
 assert.equal(churra.viajesSinFactura, 1);
 assert.equal(churra.montoUsd, 120.5, "numeric de postgres llega como string y se suma bien");
 
-const potro = c.porProveedor.find((r) => r.proveedor === "Potro")!;
-assert.equal(potro.esPlanta, true);
-assert.equal(potro.montoUsd, 0, "de planta no suma plata");
-assert.equal(potro.viajes, 1, "pero si cuenta el viaje");
+assert.equal(c.porProveedor.find((r) => r.proveedor === "Potro"), undefined,
+  "Potro solo tenia el tramo de la reserva sin pagar: no aparece");
 
 assert.equal(c.porProveedor[0].proveedor, "Tito", "ordenado por monto desc");
-assert.deepEqual(c.viajes.map((v) => v.fecha), ["2026-11-24","2026-11-25","2026-11-26","2026-11-27"], "detalle en orden de fecha");
+assert.deepEqual(c.viajes.map((v) => v.fecha), ["2026-11-24","2026-11-25","2026-11-27"], "detalle en orden de fecha");
 console.log("ok  agregacion por proveedor");
 
 // --- el Excel ---------------------------------------------------------
@@ -100,12 +100,12 @@ async function main() {
   assert.equal(String(res.getCell("F5").value), "SI", "Tito quedo marcado como pagado");
   assert.equal(String(res.getCell("C5").value), "2", "dos viajes con factura");
 
-  // la fila TOTAL va despues de los 3 proveedores
-  assert.equal(String(res.getCell("A8").value), "TOTAL A PAGAR");
-  assert.equal(res.getCell("E8").value, 500.5, "el total del Excel cuadra");
+  // la fila TOTAL va despues de los 2 proveedores que quedaron
+  assert.equal(String(res.getCell("A7").value), "TOTAL A PAGAR");
+  assert.equal(res.getCell("E7").value, 500.5, "el total del Excel cuadra");
 
   assert.equal(String(det.getCell("I2").value), "SI", "el primer viaje (web) lleva factura");
-  assert.equal(String(det.getCell("H4").value), "Pendiente", "el de PTCR-3 sigue pendiente de pago del cliente");
+  assert.ok(!["Pendiente"].includes(String(det.getCell("H4").value)), "no hay pendientes en el Excel");
   console.log(`ok  Excel valido (${buf.byteLength} bytes), numeros cuadran`);
 
   console.log("\nTODO BIEN");

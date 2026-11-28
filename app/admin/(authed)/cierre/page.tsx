@@ -139,6 +139,13 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
             actual.
           </p>
         )}
+        {semana.cierre.excluidosPendientes > 0 && (
+          <p className="mt-3 flex items-start gap-2 text-xs font-medium text-adm-muted">
+            <AlertTriangle size={14} className="mt-px shrink-0 text-adm-accent" />
+            {semana.cierre.excluidosPendientes} tramo(s) de esta semana no entran en el cierre porque
+            el cliente todavía no ha pagado la reserva. Cuando se cobre, aparecen solos.
+          </p>
+        )}
         {semana.cerrado && pendientesDePago.length === 0 && aPagar.length > 0 && (
           <p className="mt-3 text-xs font-medium text-adm-ok">
             Semana liquidada: a los {aPagar.length} proveedores ya se les pagó.
@@ -293,7 +300,7 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
         <div className="px-4 py-3 border-b border-adm-border">
           <h2 className="text-sm font-bold">Detalle de la semana</h2>
           <p className="text-xs text-adm-muted mt-0.5">
-            El respaldo, viaje por viaje, para cuando un proveedor reclama.
+            El respaldo, viaje por viaje, para cuando un proveedor reclama. Solo viajes de reservas ya pagadas.
           </p>
         </div>
         <div className="overflow-x-auto">
@@ -343,11 +350,9 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
                   <td className="px-4 py-2.5">
                     <span
                       className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${
-                        v.origen === "Pendiente"
-                          ? "bg-adm-danger/10 text-adm-danger border-adm-danger/40"
-                          : v.origen === "Web"
-                            ? "bg-adm-info/10 text-adm-info border-adm-info/40"
-                            : "bg-adm-surface-2 text-adm-muted border-adm-border"
+                        v.origen === "Web"
+                          ? "bg-adm-info/10 text-adm-info border-adm-info/40"
+                          : "bg-adm-surface-2 text-adm-muted border-adm-border"
                       }`}
                     >
                       {v.origen}

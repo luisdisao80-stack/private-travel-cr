@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, Loader2, AlertCircle, Image as ImageIcon, Download, Save } from "lucide-react";
+import { Check, Loader2, AlertCircle, Image as ImageIcon, Download, Save, Share2 } from "lucide-react";
 import type { ActionResult } from "@/app/admin/(authed)/despacho/actions";
 
 export type ProviderOption = {
@@ -44,6 +44,42 @@ export default function DispatchRow({ orden, fecha, tramo, providers, initial, s
 
   const hojaHref = `/api/admin/hoja?orden=${encodeURIComponent(orden)}&fecha=${fecha}&tramo=${tramo}`;
   const puedeHoja = saved && !dirty && !!providerId;
+  const [compartiendo, setCompartiendo] = useState(false);
+
+  // Baja el PNG y lo pasa al menu de compartir del telefono, que es donde
+  // aparece WhatsApp con la imagen ya adjunta. En escritorio casi ningun
+  // navegador comparte archivos, asi que ahi se descarga y se adjunta a mano.
+  async function compartirHoja() {
+    if (!puedeHoja || compartiendo) return;
+    setMsg(null);
+    setCompartiendo(true);
+    try {
+      const res = await fetch(`${hojaHref}&download=1`);
+      if (!res.ok) throw new Error((await res.text()) || "No se pudo generar la hoja");
+      const blob = await res.blob();
+      const file = new File([blob], `hoja-${orden}-${fecha}.png`, { type: "image/png" });
+
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: `Hoja de servicio ${orden}` });
+        setMsg({ kind: "ok", text: "Compartida" });
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = file.name;
+        a.click();
+        URL.revokeObjectURL(url);
+        setMsg({ kind: "ok", text: "Este navegador no comparte archivos: se descargó para adjuntarla." });
+      }
+    } catch (e) {
+      // Cerrar el menu de compartir tira AbortError: no es un error que mostrar.
+      if ((e as Error)?.name !== "AbortError") {
+        setMsg({ kind: "error", text: (e as Error)?.message || "No se pudo compartir" });
+      }
+    } finally {
+      setCompartiendo(false);
+    }
+  }
 
   function mark<T>(setter: (v: T) => void) {
     return (v: T) => {
@@ -185,6 +221,20 @@ export default function DispatchRow({ orden, fecha, tramo, providers, initial, s
         >
           <ImageIcon size={12} /> Hoja de servicio
         </a>
+        <button
+          type="button"
+          onClick={compartirHoja}
+          disabled={!puedeHoja || compartiendo}
+          title={puedeHoja ? "Compartir el PNG por WhatsApp" : "Asigná un chofer y guardá primero"}
+          className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-bold transition-colors ${
+            puedeHoja
+              ? "bg-adm-accent hover:bg-adm-accent-hover text-adm-on-accent"
+              : "bg-adm-surface-2 text-adm-faint cursor-not-allowed"
+          }`}
+        >
+          {compartiendo ? <Loader2 size={12} className="animate-spin" /> : <Share2 size={12} />}
+          Compartir
+        </button>
         <a
           href={puedeHoja ? `${hojaHref}&download=1` : undefined}
           aria-disabled={!puedeHoja}
