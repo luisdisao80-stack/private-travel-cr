@@ -11,6 +11,7 @@ import {
 } from "@/lib/email";
 import { siteConfig } from "@/lib/site-config";
 import { generatePaymentToken } from "@/lib/payment-token";
+import { nextBookingOrderNumber } from "@/lib/booking-number";
 import type { CartItem } from "@/lib/CartContext";
 
 export async function logoutAction(): Promise<void> {
@@ -637,15 +638,8 @@ export async function resendConfirmationEmailAction(
 // recuperación de pagos abandonados también lo necesita y este archivo
 // ("use server") solo puede exportar funciones async.
 
-async function nextBookingOrderNumber(): Promise<string> {
-  const { data, error } = await supabaseAdmin.rpc("next_booking_number");
-  if (!error && typeof data === "string" && data.startsWith("PTCR-")) {
-    return data;
-  }
-  console.error("[admin] next_booking_number RPC failed, falling back:", error);
-  const ts = Date.now().toString(36).toUpperCase();
-  return `PTCR-A${ts}`;
-}
+// nextBookingOrderNumber vive en lib/booking-number.ts: también lo usa el
+// viaje manual del despacho (venta por WhatsApp pagada por WeTravel).
 
 /**
  * Admin-created quote / payment link (2026-06-30 feature). Diego fills

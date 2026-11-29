@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronLeft, Trash2 } from "lucide-react";
-import { supabaseAdmin } from "@/lib/supabase-admin";
+import { cargarVentasExternas, montoVenta, type ExternalSale } from "@/lib/external-sales";
 import {
   createExternalSaleAction,
   deleteExternalSaleAction,
@@ -11,15 +11,6 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "WeTravel sales · Admin · Private Travel CR",
   robots: { index: false, follow: false },
-};
-
-type ExternalSale = {
-  id: string;
-  amount_usd: number | string | null;
-  sale_date: string; // "YYYY-MM-DD"
-  customer_name: string | null;
-  route: string | null;
-  notes: string | null;
 };
 
 type SearchParams = Promise<{
@@ -57,24 +48,9 @@ function formatSaleDate(key: string): string {
   });
 }
 
-function toNumber(v: number | string | null): number {
-  if (typeof v === "number") return v;
-  if (typeof v === "string") {
-    const n = parseFloat(v);
-    return Number.isFinite(n) ? n : 0;
-  }
-  return 0;
-}
-
 async function fetchSales(): Promise<{ sales: ExternalSale[]; error: string | null }> {
-  const { data, error } = await supabaseAdmin
-    .from("external_sales")
-    .select("id, amount_usd, sale_date, customer_name, route, notes")
-    .order("sale_date", { ascending: false })
-    .order("created_at", { ascending: false });
-
-  if (error) return { sales: [], error: error.message };
-  return { sales: (data as unknown as ExternalSale[]) || [], error: null };
+  const { ventas, error } = await cargarVentasExternas();
+  return { sales: ventas, error };
 }
 
 export default async function WeTravelPage({
@@ -88,8 +64,15 @@ export default async function WeTravelPage({
   const thisMonthKey = crToday().slice(0, 7);
   let totalAll = 0;
   let totalThisMonth = 0;
+  let vinculadas = 0;
   for (const s of sales) {
-    const amt = toNumber(s.amount_usd);
+    // Vinculada a una reserva PTCR (viaje manual): la reserva ya la cuenta,
+    // aquí no suma, para no contar la venta dos veces.
+    if (s.booking_order) {
+      vinculadas += 1;
+      continue;
+    }
+    const amt = montoVenta(s);
     totalAll += amt;
     if ((s.sale_date || "").slice(0, 7) === thisMonthKey) totalThisMonth += amt;
   }
@@ -124,6 +107,14 @@ export default async function WeTravelPage({
           website). These aren&apos;t in the booking system, so add them here and
           they&apos;ll be added to the Analytics totals — giving you your true
           combined revenue on one screen.
+        </p>
+        <p className="text-xs text-adm-accent mt-2 max-w-2xl">
+          Una venta que ya tiene reserva PTCR <b>no</b> se anota aquí (se contaría dos veces). Si el viaje
+          hay que despacharlo, usá{" "}
+          <Link href="/admin/despacho/nuevo" className="underline">
+            Agregar viaje manual
+          </Link>{" "}
+          en Despacho: crea la reserva pagada y, si ya estaba anotada aquí, la vincula.
         </p>
       </div>
 
@@ -237,7 +228,8 @@ export default async function WeTravelPage({
         <div className="px-4 py-3 border-b border-adm-border text-sm font-semibold text-adm-text">
           Logged sales{" "}
           <span className="text-xs text-adm-faint font-normal">
-            ({sales.length})
+            ({sales.length}
+            {vinculadas > 0 ? ` · ${vinculadas} vinculada${vinculadas === 1 ? "" : "s"} a reserva, no suman` : ""})
           </span>
         </div>
         {error && !tableMissing && (
@@ -255,13 +247,13 @@ export default async function WeTravelPage({
             {sales.map((s) => (
               <div
                 key={s.id}
-                className="px-4 py-3 flex items-center gap-3 text-sm"
+                className={`px-4 py-3 flex items-center gap-3 text-sm ${s.booking_order ? "opacity-60" : ""}`}
               >
                 <div className="w-24 shrink-0 text-adm-muted text-xs">
                   {formatSaleDate(s.sale_date)}
                 </div>
-                <div className="w-20 shrink-0 font-semibold text-adm-accent">
-                  {formatUsd(toNumber(s.amount_usd))}
+                <div className={`w-20 shrink-0 font-semibold ${s.booking_order ? "text-adm-faint line-through" : "text-adm-accent"}`}>
+                  {formatUsd(montoVenta(s))}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-adm-text truncate">
@@ -270,6 +262,15 @@ export default async function WeTravelPage({
                       <span className="text-adm-faint"> · {s.route}</span>
                     ) : null}
                   </div>
+                  {s.booking_order && (
+                    <div className="text-xs text-adm-info">
+                      → Reserva{" "}
+                      <Link href={`/admin/${encodeURIComponent(s.booking_order)}`} className="font-mono underline">
+                        {s.booking_order}
+                      </Link>{" "}
+                      la cuenta; aquí no suma.
+                    </div>
+                  )}
                   {s.notes && (
                     <div className="text-xs text-adm-faint truncate">
                       {s.notes}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Users, Plane, Baby, Star, CalendarDays } from "lucide-react";
+import { ChevronLeft, ChevronRight, Users, Plane, Baby, Star, CalendarDays, Plus, Check, AlertTriangle } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import type { CartItem } from "@/lib/CartContext";
 import { fechaCorta, hoyCR, origenPago, sumarDias } from "@/lib/cierre-semanal";
@@ -9,7 +9,7 @@ import { saveDispatchAction, setDispatchEstadoAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-type SearchParams = Promise<{ fecha?: string }>;
+type SearchParams = Promise<{ fecha?: string; nueva?: string; aviso?: string }>;
 
 type BookingRow = {
   order_number: string;
@@ -44,6 +44,9 @@ type Tramo = {
 export default async function DespachoPage({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
   const fecha = /^\d{4}-\d{2}-\d{2}$/.test(sp.fecha || "") ? (sp.fecha as string) : sumarDias(hoyCR(), 1);
+  // Reserva recién creada desde "Agregar viaje manual" (?nueva=PTCR-xxxx).
+  const nueva = /^PTCR-[A-Z0-9-]+$/i.test(sp.nueva || "") ? (sp.nueva as string) : null;
+  const aviso = nueva && sp.aviso ? String(sp.aviso).slice(0, 300) : null;
 
   const [bookingsRes, providersRes, dispatchRes] = await Promise.all([
     supabaseAdmin
@@ -53,7 +56,7 @@ export default async function DespachoPage({ searchParams }: { searchParams: Sea
       .filter("items", "cs", JSON.stringify([{ date: fecha }])),
     supabaseAdmin
       .from("providers")
-      .select("id,nombre,es_planta,vehiculo")
+      .select("id,nombre,es_planta,factura,vehiculo")
       .eq("activo", true)
       .order("es_planta", { ascending: false })
       .order("nombre"),
@@ -109,8 +112,33 @@ export default async function DespachoPage({ searchParams }: { searchParams: Sea
           >
             <Users size={13} /> Proveedores ({providers.length})
           </Link>
+          <Link
+            href={`/admin/despacho/nuevo?fecha=${fecha}`}
+            title="Venta por WhatsApp pagada por WeTravel que no tiene reserva en el sistema"
+            className="inline-flex items-center gap-1.5 bg-adm-accent hover:bg-adm-accent-hover text-adm-on-accent font-bold text-xs px-3 py-2 rounded-md transition-colors"
+          >
+            <Plus size={13} /> Agregar viaje manual
+          </Link>
         </div>
       </div>
+
+      {nueva && (
+        <div className="bg-adm-ok/10 border border-adm-ok/30 text-adm-ok text-sm rounded-md px-3 py-2 mb-4 flex items-start gap-2">
+          <Check size={14} className="mt-0.5 shrink-0" />
+          <div>
+            Reserva{" "}
+            <Link href={`/admin/${encodeURIComponent(nueva)}`} className="font-mono font-bold underline">
+              {nueva}
+            </Link>{" "}
+            creada y marcada como pagada por WeTravel. Ya se le puede asignar chofer aquí abajo.
+            {aviso && (
+              <div className="text-adm-danger mt-1 inline-flex items-start gap-1">
+                <AlertTriangle size={12} className="mt-0.5 shrink-0" /> {aviso}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Selector de fecha */}
       <form method="GET" className="bg-adm-surface border border-adm-border rounded-xl p-3 mb-6 flex items-center gap-2 flex-wrap">
@@ -268,6 +296,7 @@ export default async function DespachoPage({ searchParams }: { searchParams: Sea
                         orden={t.orden}
                         fecha={fecha}
                         tramo={t.tramo}
+                        pago={t.pago}
                         providers={providers}
                         initial={{
                           provider_id: t.d?.provider_id ?? null,
