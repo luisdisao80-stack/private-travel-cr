@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { cargarVentasExternas } from "@/lib/external-sales";
 import {
   statusBadgeClass,
   formatCRDateTime,
@@ -59,16 +60,14 @@ async function fetchBookings(): Promise<{ rows: BookingRow[]; error: string | nu
  * gracefully to an empty list rather than erroring the whole dashboard.
  */
 async function fetchExternalSales(): Promise<ExternalSaleRow[]> {
-  const { data, error } = await supabaseAdmin
-    .from("external_sales")
-    .select("id, source, amount_usd, sale_date, customer_name, route, notes")
-    .order("sale_date", { ascending: false });
-
+  const { ventas, error } = await cargarVentasExternas();
   if (error) {
-    console.error("[analytics] external_sales fetch failed:", error.message);
+    console.error("[analytics] external_sales fetch failed:", error);
     return [];
   }
-  return (data as unknown as ExternalSaleRow[]) || [];
+  // Las vinculadas a una reserva PTCR (viaje manual del despacho) ya cuentan
+  // como reserva aprobada: aquí se dejan fuera para no sumarlas dos veces.
+  return ventas.filter((v) => !v.booking_order);
 }
 
 function formatUsd(n: number): string {

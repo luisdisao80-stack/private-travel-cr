@@ -91,7 +91,12 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
             </div>
             <div>
               <div className="text-[11px] uppercase tracking-wider text-adm-faint">A pagar</div>
-              <div className="text-2xl font-bold text-adm-accent">{usd(cierre.totalUsd)}</div>
+              <div className="text-2xl font-bold text-adm-accent">{usd(cierre.totalAPagarUsd)}</div>
+              {cierre.totalIvaUsd > 0 && (
+                <div className="text-[11px] text-adm-faint">
+                  {usd(cierre.totalUsd)} neto + {usd(cierre.totalIvaUsd)} IVA 13%
+                </div>
+              )}
             </div>
             <div>
               <div className="text-[11px] uppercase tracking-wider text-adm-faint">Con factura</div>
@@ -159,6 +164,7 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
           <h2 className="text-sm font-bold">Por proveedor</h2>
           <p className="text-xs text-adm-muted mt-0.5">
             Los viajes que entraron por la web se pagan contra factura del proveedor; los de WeTravel, sin factura.
+            A los proveedores con <b>factura electrónica</b> se les paga el neto más 13% de IVA.
           </p>
         </div>
         <div className="overflow-x-auto">
@@ -169,14 +175,16 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
                 <th className="px-4 py-2 text-right font-semibold">Viajes</th>
                 <th className="px-4 py-2 text-right font-semibold">Con factura</th>
                 <th className="px-4 py-2 text-right font-semibold">Sin factura</th>
-                <th className="px-4 py-2 text-right font-semibold">Monto</th>
+                <th className="px-4 py-2 text-right font-semibold">Neto</th>
+                <th className="px-4 py-2 text-right font-semibold">IVA 13%</th>
+                <th className="px-4 py-2 text-right font-semibold">Total</th>
                 <th className="px-4 py-2 text-left font-semibold">Pago</th>
               </tr>
             </thead>
             <tbody>
               {cierre.porProveedor.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="text-center text-adm-faint py-12 text-sm">
+                  <td colSpan={8} className="text-center text-adm-faint py-12 text-sm">
                     No hay viajes despachados en esta semana.
                   </td>
                 </tr>
@@ -188,6 +196,11 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
                     {r.esPlanta && (
                       <div className="text-[11px] text-adm-faint">
                         De planta · no se le paga por servicio
+                      </div>
+                    )}
+                    {r.cobraIva && (
+                      <div className="text-[11px] text-adm-info font-medium">
+                        Factura electrónica · neto + 13% IVA
                       </div>
                     )}
                   </td>
@@ -202,8 +215,14 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
                   <td className="px-4 py-3 text-right font-mono text-adm-muted">
                     {r.viajesSinFactura || "—"}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono font-bold">
+                  <td className="px-4 py-3 text-right font-mono">
                     {r.esPlanta ? <span className="text-adm-faint">—</span> : usd(r.montoUsd)}
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono text-adm-info">
+                    {r.cobraIva ? usd(r.ivaUsd) : <span className="text-adm-faint">—</span>}
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono font-bold">
+                    {r.esPlanta ? <span className="text-adm-faint">—</span> : usd(r.totalUsd)}
                   </td>
                   <td className="px-4 py-3">
                     {r.esPlanta ? (
@@ -229,7 +248,11 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
                   <td className="px-4 py-3 text-right font-mono text-adm-muted">
                     {cierre.totalViajes - conFactura}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-adm-accent">{usd(cierre.totalUsd)}</td>
+                  <td className="px-4 py-3 text-right font-mono">{usd(cierre.totalUsd)}</td>
+                  <td className="px-4 py-3 text-right font-mono text-adm-info">
+                    {cierre.totalIvaUsd > 0 ? usd(cierre.totalIvaUsd) : "—"}
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono text-adm-accent">{usd(cierre.totalAPagarUsd)}</td>
                   <td className="px-4 py-3" />
                 </tr>
               )}
@@ -254,7 +277,9 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
                   <th className="px-4 py-2 text-left font-semibold">Proveedor</th>
                   <th className="px-4 py-2 text-right font-semibold">Viajes</th>
                   <th className="px-4 py-2 text-right font-semibold">Con factura</th>
-                  <th className="px-4 py-2 text-right font-semibold">Monto del mes</th>
+                  <th className="px-4 py-2 text-right font-semibold">Neto del mes</th>
+                  <th className="px-4 py-2 text-right font-semibold">IVA 13%</th>
+                  <th className="px-4 py-2 text-right font-semibold">Total del mes</th>
                   <th className="px-4 py-2 text-right font-semibold">Semanas</th>
                 </tr>
               </thead>
@@ -266,7 +291,11 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
                     <td className="px-4 py-2.5 text-right font-mono text-adm-info">
                       {r.viajes_con_factura || "—"}
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono font-bold">{usd(r.monto_usd)}</td>
+                    <td className="px-4 py-2.5 text-right font-mono">{usd(r.monto_usd)}</td>
+                    <td className="px-4 py-2.5 text-right font-mono text-adm-info">
+                      {r.iva_usd > 0 ? usd(r.iva_usd) : <span className="text-adm-faint">—</span>}
+                    </td>
+                    <td className="px-4 py-2.5 text-right font-mono font-bold">{usd(r.monto_usd + r.iva_usd)}</td>
                     <td className="px-4 py-2.5 text-right text-xs">
                       <span className="text-adm-ok font-bold">{r.semanas_pagadas} pagada(s)</span>
                       {r.semanas_pendientes > 0 && (
@@ -284,8 +313,14 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
                     {mes.reduce((t, r) => t + r.viajes, 0)}
                   </td>
                   <td className="px-4 py-3" />
-                  <td className="px-4 py-3 text-right font-mono text-adm-accent">
+                  <td className="px-4 py-3 text-right font-mono">
                     {usd(mes.reduce((t, r) => t + r.monto_usd, 0))}
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono text-adm-info">
+                    {usd(mes.reduce((t, r) => t + r.iva_usd, 0))}
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono text-adm-accent">
+                    {usd(mes.reduce((t, r) => t + r.monto_usd + r.iva_usd, 0))}
                   </td>
                   <td className="px-4 py-3" />
                 </tr>
@@ -313,12 +348,14 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
                 <th className="px-4 py-2 text-left font-semibold">Proveedor</th>
                 <th className="px-4 py-2 text-left font-semibold">Entró por</th>
                 <th className="px-4 py-2 text-right font-semibold">Neto</th>
+                <th className="px-4 py-2 text-right font-semibold">IVA 13%</th>
+                <th className="px-4 py-2 text-right font-semibold">A pagar</th>
               </tr>
             </thead>
             <tbody>
               {semana.cierre.viajes.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="text-center text-adm-faint py-12 text-sm">
+                  <td colSpan={8} className="text-center text-adm-faint py-12 text-sm">
                     Sin viajes despachados.
                   </td>
                 </tr>
@@ -366,6 +403,16 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
                       <span className="text-adm-faint">—</span>
                     ) : (
                       usd(v.netoUsd)
+                    )}
+                  </td>
+                  <td className="px-4 py-2.5 text-right font-mono text-adm-info">
+                    {v.cobraIva && v.netoUsd != null ? usd(v.ivaUsd) : <span className="text-adm-faint">—</span>}
+                  </td>
+                  <td className="px-4 py-2.5 text-right font-mono font-bold">
+                    {v.esPlanta || v.netoUsd == null ? (
+                      <span className="text-adm-faint">—</span>
+                    ) : (
+                      usd(v.netoUsd + v.ivaUsd)
                     )}
                   </td>
                 </tr>

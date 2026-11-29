@@ -53,6 +53,7 @@ export async function cerrarSemanaAction(fd: FormData): Promise<ActionResult> {
     es_planta: r.esPlanta,
     viajes: r.viajes,
     monto_usd: r.montoUsd,
+    iva_usd: r.ivaUsd,
     viajes_con_factura: r.viajesConFactura,
     viajes_sin_factura: r.viajesSinFactura,
   }));

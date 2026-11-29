@@ -99,6 +99,27 @@ export function requiereFactura(origen: OrigenPago): boolean {
   return origen === "Web";
 }
 
+// ------------------------------------------------------------------- IVA
+// Algunos proveedores externos entregan factura electrónica (providers.factura)
+// y a ellos se les paga el neto acordado MÁS el 13% de impuesto de ventas.
+// La hoja de servicio del chofer sigue mostrando solo el neto acordado.
+
+export const IVA_PORCENTAJE = 13;
+
+/** IVA (13%) de un neto, redondeado a centavos. 0 si no hay neto. */
+export function ivaDe(neto: number | null | undefined): number {
+  const n = Number(neto);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.round(n * IVA_PORCENTAJE) / 100;
+}
+
+/** Lo que se le paga a un proveedor por un neto: con IVA si factura. */
+export function totalAPagar(neto: number | null | undefined, cobraIva: boolean): number {
+  const n = Number(neto);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return cobraIva ? Math.round((n + ivaDe(n)) * 100) / 100 : n;
+}
+
 // ------------------------------------------------------------- agregación
 
 export type DispatchRow = {
@@ -108,7 +129,7 @@ export type DispatchRow = {
   provider_id: number | null;
   neto_usd: number | string | null;
   nota: string | null;
-  provider?: { nombre: string; es_planta: boolean } | null;
+  provider?: { nombre: string; es_planta: boolean; factura?: boolean | null } | null;
 };
 
 export type BookingRow = BookingOrigen & {
@@ -130,6 +151,10 @@ export type ViajeCierre = {
   esPlanta: boolean;
   /** null = chofer de planta, no se le paga por servicio. */
   netoUsd: number | null;
+  /** El proveedor factura electrónicamente: se le paga neto + 13% IVA. */
+  cobraIva: boolean;
+  /** IVA del neto (0 si el proveedor no factura o es de planta). */
+  ivaUsd: number;
   origen: OrigenPago;
   factura: boolean;
   nota: string;
@@ -140,7 +165,14 @@ export type ResumenProveedor = {
   proveedor: string;
   esPlanta: boolean;
   viajes: number;
+  /** Suma de netos. */
   montoUsd: number;
+  /** El proveedor entrega factura electrónica y cobra IVA. */
+  cobraIva: boolean;
+  /** 13% sobre los netos; 0 si no factura. */
+  ivaUsd: number;
+  /** Neto + IVA: lo que de verdad se le paga. */
+  totalUsd: number;
   viajesConFactura: number;
   viajesSinFactura: number;
 };
@@ -150,7 +182,12 @@ export type Cierre = {
   domingo: string;
   viajes: ViajeCierre[];
   porProveedor: ResumenProveedor[];
+  /** Suma de netos (sin IVA). Es lo que se congela en `cierres.total_usd`. */
   totalUsd: number;
+  /** Suma del IVA de los proveedores que facturan. */
+  totalIvaUsd: number;
+  /** Netos + IVA: el total que sale de la cuenta. */
+  totalAPagarUsd: number;
   totalViajes: number;
   /**
    * Tramos despachados de la semana que quedaron FUERA porque el cliente
@@ -189,6 +226,9 @@ export function armarCierre(
       continue;
     }
     const ruta = it ? `${it.fromName} → ${it.toName}` : "—";
+    const esPlanta = d.provider?.es_planta ?? false;
+    const netoUsd = esPlanta ? null : neto(d.neto_usd);
+    const cobraIva = !esPlanta && Boolean(d.provider?.factura);
 
     viajes.push({
       orden: d.order_number,
@@ -200,8 +240,10 @@ export function armarCierre(
       pax: it?.passengers ?? 0,
       providerId: d.provider_id,
       proveedor: d.provider?.nombre || "(sin proveedor)",
-      esPlanta: d.provider?.es_planta ?? false,
-      netoUsd: neto(d.neto_usd),
+      esPlanta,
+      netoUsd,
+      cobraIva,
+      ivaUsd: cobraIva ? ivaDe(netoUsd) : 0,
       origen,
       factura: requiereFactura(origen),
       nota: d.nota || "",
@@ -227,11 +269,16 @@ export function armarCierre(
         esPlanta: v.esPlanta,
         viajes: 0,
         montoUsd: 0,
+        cobraIva: v.cobraIva,
+        ivaUsd: 0,
+        totalUsd: 0,
         viajesConFactura: 0,
         viajesSinFactura: 0,
       };
     r.viajes += 1;
     r.montoUsd += v.netoUsd ?? 0;
+    r.ivaUsd = Math.round((r.ivaUsd + v.ivaUsd) * 100) / 100;
+    r.totalUsd = Math.round((r.montoUsd + r.ivaUsd) * 100) / 100;
     if (v.factura) r.viajesConFactura += 1;
     else r.viajesSinFactura += 1;
     acum.set(k, r);
@@ -247,6 +294,8 @@ export function armarCierre(
     viajes,
     porProveedor,
     totalUsd: porProveedor.reduce((s, r) => s + r.montoUsd, 0),
+    totalIvaUsd: porProveedor.reduce((s, r) => s + r.ivaUsd, 0),
+    totalAPagarUsd: porProveedor.reduce((s, r) => s + r.totalUsd, 0),
     totalViajes: viajes.length,
     excluidosPendientes: excluidos,
   };

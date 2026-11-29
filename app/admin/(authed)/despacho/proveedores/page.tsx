@@ -11,6 +11,7 @@ type Provider = {
   chat_whatsapp: string | null;
   telefono: string | null;
   es_planta: boolean;
+  factura: boolean;
   vehiculo: string | null;
   activo: boolean;
   notas: string | null;
@@ -25,7 +26,7 @@ export default async function ProveedoresPage({ searchParams }: { searchParams: 
   const { saved, error } = await searchParams;
   const { data, error: dbError } = await supabaseAdmin
     .from("providers")
-    .select("id,nombre,chat_whatsapp,telefono,es_planta,vehiculo,activo,notas")
+    .select("id,nombre,chat_whatsapp,telefono,es_planta,factura,vehiculo,activo,notas")
     .order("activo", { ascending: false })
     .order("es_planta", { ascending: false })
     .order("nombre");
@@ -40,6 +41,7 @@ export default async function ProveedoresPage({ searchParams }: { searchParams: 
         <h1 className="text-2xl md:text-3xl font-bold">Proveedores y choferes</h1>
         <p className="text-xs text-adm-faint mt-1">
           Los <b>de planta</b> no llevan neto en la hoja de servicio; a los externos siempre se les pone el neto.
+          Los que entregan <b>factura electrónica</b> cobran el neto más 13% de IVA (la hoja del chofer sigue mostrando solo el neto).
           &ldquo;Chat&rdquo; es el nombre tal cual aparece en WhatsApp.
         </p>
       </div>
@@ -51,7 +53,11 @@ export default async function ProveedoresPage({ searchParams }: { searchParams: 
       )}
       {(error || dbError) && (
         <div className="bg-adm-danger/10 border border-adm-danger/30 text-adm-danger text-sm rounded-md px-3 py-2 mb-4">
-          {error === "nombre" ? "El nombre es obligatorio." : error || dbError?.message}
+          {error === "nombre"
+            ? "El nombre es obligatorio."
+            : /factura/i.test(error || dbError?.message || "")
+              ? <>Falta la columna <code>factura</code> en <code>providers</code>. Pegá el SQL de <code>scripts/sql-despacho-iva-viaje-manual.sql</code> en Supabase.</>
+              : error || dbError?.message}
         </div>
       )}
 
@@ -60,13 +66,16 @@ export default async function ProveedoresPage({ searchParams }: { searchParams: 
         <div className="text-sm font-semibold text-adm-text mb-3 inline-flex items-center gap-1.5">
           <Plus size={14} className="text-adm-accent" /> Agregar proveedor
         </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <input name="nombre" required placeholder="Nombre *" className={input} />
           <input name="chat_whatsapp" placeholder="Chat de WhatsApp" className={input} />
           <input name="telefono" placeholder="Teléfono" className={input} />
           <input name="vehiculo" placeholder="Vehículo habitual" className={input} />
           <label className="inline-flex items-center gap-2 text-sm text-adm-text-2">
             <input type="checkbox" name="es_planta" className="accent-[var(--adm-accent)]" /> De planta
+          </label>
+          <label className="inline-flex items-center gap-2 text-sm text-adm-text-2" title="Entrega factura electrónica: se le paga neto + 13% IVA">
+            <input type="checkbox" name="factura" className="accent-[var(--adm-accent)]" /> Factura (IVA 13%)
           </label>
         </div>
         <div className="mt-3 flex justify-end">
@@ -90,6 +99,7 @@ export default async function ProveedoresPage({ searchParams }: { searchParams: 
                 <th className="text-left font-medium px-3 py-3">Teléfono</th>
                 <th className="text-left font-medium px-3 py-3">Vehículo</th>
                 <th className="text-left font-medium px-3 py-3">Planta</th>
+                <th className="text-left font-medium px-3 py-3" title="Entrega factura electrónica: se le paga neto + 13% IVA">Factura · IVA 13%</th>
                 <th className="text-left font-medium px-3 py-3">Activo</th>
                 <th className="px-3 py-3"></th>
               </tr>
@@ -97,7 +107,7 @@ export default async function ProveedoresPage({ searchParams }: { searchParams: 
             <tbody>
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="text-center text-adm-faint py-10">
+                  <td colSpan={8} className="text-center text-adm-faint py-10">
                     Sin proveedores todavía. Pegá la semilla de <code>scripts/sql-despacho-providers.sql</code> o agregá uno arriba.
                   </td>
                 </tr>
@@ -123,6 +133,9 @@ export default async function ProveedoresPage({ searchParams }: { searchParams: 
                     </td>
                     <td className="px-3 py-2 text-center">
                       <input form={fid} type="checkbox" name="es_planta" defaultChecked={p.es_planta} className="accent-[var(--adm-accent)]" />
+                    </td>
+                    <td className="px-3 py-2 text-center">
+                      <input form={fid} type="checkbox" name="factura" defaultChecked={p.factura} className="accent-[var(--adm-accent)]" />
                     </td>
                     <td className="px-3 py-2 text-center">
                       <input form={fid} type="checkbox" name="activo" defaultChecked={p.activo} className="accent-[var(--adm-accent)]" />

@@ -51,12 +51,12 @@ export async function construirCierreXlsx(
     views: [{ state: "frozen", ySplit: 4 }],
   });
 
-  res.mergeCells("A1:G1");
+  res.mergeCells("A1:I1");
   res.getCell("A1").value = `Cierre semanal de proveedores · ${rotuloSemana(c.lunes)}`;
   res.getCell("A1").font = { bold: true, size: 14, color: { argb: AZUL } };
   res.getRow(1).height = 26;
 
-  res.mergeCells("A2:G2");
+  res.mergeCells("A2:I2");
   res.getCell("A2").value =
     `${c.totalViajes} viajes · ${c.porProveedor.length} proveedores · ` +
     (cerrado ? "semana CERRADA" : "semana abierta, los montos pueden cambiar");
@@ -68,7 +68,9 @@ export async function construirCierreXlsx(
     "Viajes",
     "Con factura",
     "Sin factura",
-    "Monto USD",
+    "Neto USD",
+    "IVA 13%",
+    "Total a pagar",
     "Pagado",
     "Notas",
   ]);
@@ -81,12 +83,21 @@ export async function construirCierreXlsx(
       r.viajesConFactura,
       r.viajesSinFactura,
       r.esPlanta ? null : r.montoUsd,
+      r.cobraIva ? r.ivaUsd : null,
+      r.esPlanta ? null : r.totalUsd,
       pagados[clave(r)] ? "SI" : "",
-      r.esPlanta ? "De planta: no se le paga por servicio" : "",
+      r.esPlanta
+        ? "De planta: no se le paga por servicio"
+        : r.cobraIva
+          ? "Factura electronica: neto + 13% IVA"
+          : "",
     ]);
     fila.getCell(5).numFmt = MONEDA;
+    fila.getCell(6).numFmt = MONEDA;
+    fila.getCell(7).numFmt = MONEDA;
+    fila.getCell(7).font = { bold: true };
     if (pagados[clave(r)]) {
-      fila.getCell(6).font = { bold: true, color: { argb: VERDE } };
+      fila.getCell(8).font = { bold: true, color: { argb: VERDE } };
     }
     if (r.esPlanta) {
       fila.font = { color: { argb: "FF6B7280" }, italic: true };
@@ -102,12 +113,16 @@ export async function construirCierreXlsx(
     c.porProveedor.reduce((s, r) => s + r.viajesConFactura, 0),
     c.porProveedor.reduce((s, r) => s + r.viajesSinFactura, 0),
     c.totalUsd,
+    c.totalIvaUsd,
+    c.totalAPagarUsd,
     "",
     "",
   ]);
   totalFila.font = { bold: true, color: { argb: BLANCO } };
   totalFila.fill = { type: "pattern", pattern: "solid", fgColor: { argb: AZUL } };
   totalFila.getCell(5).numFmt = MONEDA;
+  totalFila.getCell(6).numFmt = MONEDA;
+  totalFila.getCell(7).numFmt = MONEDA;
 
   res.columns = [
     { width: 26 },
@@ -115,6 +130,8 @@ export async function construirCierreXlsx(
     { width: 13 },
     { width: 13 },
     { width: 13 },
+    { width: 11 },
+    { width: 14 },
     { width: 10 },
     { width: 40 },
   ];
@@ -135,6 +152,8 @@ export async function construirCierreXlsx(
     "Entro por",
     "Lleva factura",
     "Neto USD",
+    "IVA 13%",
+    "A pagar",
     "Nota",
   ]);
   encabezado(det, 1, NARANJA);
@@ -151,9 +170,13 @@ export async function construirCierreXlsx(
       v.origen,
       v.factura ? "SI" : "no",
       v.esPlanta ? null : v.netoUsd,
+      v.cobraIva && v.netoUsd != null ? v.ivaUsd : null,
+      v.esPlanta || v.netoUsd == null ? null : v.netoUsd + v.ivaUsd,
       v.nota,
     ]);
     fila.getCell(10).numFmt = MONEDA;
+    fila.getCell(11).numFmt = MONEDA;
+    fila.getCell(12).numFmt = MONEDA;
     if (v.factura) {
       fila.getCell(9).font = { bold: true, color: { argb: AZUL } };
     }
@@ -190,6 +213,8 @@ export async function construirCierreXlsx(
     { width: 20 },
     { width: 11 },
     { width: 13 },
+    { width: 11 },
+    { width: 10 },
     { width: 11 },
     { width: 34 },
   ];

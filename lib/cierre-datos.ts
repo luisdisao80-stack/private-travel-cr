@@ -17,6 +17,8 @@ export type PagoGuardado = {
   es_planta: boolean;
   viajes: number;
   monto_usd: number;
+  /** IVA congelado al cerrar (0 si el proveedor no factura). */
+  iva_usd: number;
   viajes_con_factura: number;
   viajes_sin_factura: number;
   pagado: boolean;
@@ -49,7 +51,7 @@ export async function cargarSemana(lunes: string): Promise<SemanaCierre> {
   const [dispatchRes, cierreRes, pagosRes] = await Promise.all([
     supabaseAdmin
       .from("dispatch")
-      .select("order_number,fecha,tramo,provider_id,neto_usd,nota,provider:providers(nombre,es_planta)")
+      .select("order_number,fecha,tramo,provider_id,neto_usd,nota,provider:providers(nombre,es_planta,factura)")
       .gte("fecha", lunes)
       .lte("fecha", domingo),
     supabaseAdmin
@@ -59,7 +61,7 @@ export async function cargarSemana(lunes: string): Promise<SemanaCierre> {
       .maybeSingle(),
     supabaseAdmin
       .from("cierre_pagos")
-      .select("provider_id,proveedor,es_planta,viajes,monto_usd,viajes_con_factura,viajes_sin_factura,pagado,pagado_at")
+      .select("provider_id,proveedor,es_planta,viajes,monto_usd,iva_usd,viajes_con_factura,viajes_sin_factura,pagado,pagado_at")
       .eq("semana_lunes", lunes),
   ]);
 
@@ -84,6 +86,7 @@ export async function cargarSemana(lunes: string): Promise<SemanaCierre> {
     es_planta: p.es_planta,
     viajes: p.viajes,
     monto_usd: num(p.monto_usd),
+    iva_usd: num(p.iva_usd),
     viajes_con_factura: p.viajes_con_factura,
     viajes_sin_factura: p.viajes_sin_factura,
     pagado: p.pagado,
@@ -112,6 +115,7 @@ export type MesProveedor = {
   provider_id: number | null;
   viajes: number;
   monto_usd: number;
+  iva_usd: number;
   viajes_con_factura: number;
   viajes_sin_factura: number;
   semanas_pagadas: number;
@@ -121,11 +125,11 @@ export type MesProveedor = {
 export async function cargarMes(mes: string): Promise<MesProveedor[]> {
   const { data } = await supabaseAdmin
     .from("cierre_mensual")
-    .select("proveedor,provider_id,viajes,monto_usd,viajes_con_factura,viajes_sin_factura,semanas_pagadas,semanas_pendientes")
+    .select("proveedor,provider_id,viajes,monto_usd,iva_usd,viajes_con_factura,viajes_sin_factura,semanas_pagadas,semanas_pendientes")
     .eq("mes", mes);
 
   return (data || [])
-    .map((r) => ({ ...r, monto_usd: num(r.monto_usd) }))
+    .map((r) => ({ ...r, monto_usd: num(r.monto_usd), iva_usd: num(r.iva_usd) }))
     .sort((a, z) => z.monto_usd - a.monto_usd || a.proveedor.localeCompare(z.proveedor));
 }
 
@@ -143,6 +147,9 @@ export function cierreAPagar(s: SemanaCierre): Cierre {
       esPlanta: p.es_planta,
       viajes: p.viajes,
       montoUsd: p.monto_usd,
+      cobraIva: p.iva_usd > 0,
+      ivaUsd: p.iva_usd,
+      totalUsd: Math.round((p.monto_usd + p.iva_usd) * 100) / 100,
       viajesConFactura: p.viajes_con_factura,
       viajesSinFactura: p.viajes_sin_factura,
     }))
@@ -152,6 +159,8 @@ export function cierreAPagar(s: SemanaCierre): Cierre {
     ...s.cierre,
     porProveedor,
     totalUsd: porProveedor.reduce((t, r) => t + r.montoUsd, 0),
+    totalIvaUsd: porProveedor.reduce((t, r) => t + r.ivaUsd, 0),
+    totalAPagarUsd: porProveedor.reduce((t, r) => t + r.totalUsd, 0),
     totalViajes: porProveedor.reduce((t, r) => t + r.viajes, 0),
   };
 }

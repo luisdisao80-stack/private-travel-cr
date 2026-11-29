@@ -3,11 +3,14 @@
 import { useState, useTransition } from "react";
 import { Check, Loader2, AlertCircle, Image as ImageIcon, Download, Save, Share2 } from "lucide-react";
 import type { ActionResult } from "@/app/admin/(authed)/despacho/actions";
+import { ivaDe, totalAPagar } from "@/lib/cierre-semanal";
 
 export type ProviderOption = {
   id: number;
   nombre: string;
   es_planta: boolean;
+  /** Entrega factura electrónica: se le paga el neto + 13% IVA. */
+  factura?: boolean | null;
   vehiculo: string | null;
 };
 
@@ -41,6 +44,10 @@ export default function DispatchRow({ orden, fecha, tramo, providers, initial, s
 
   const prov = providers.find((p) => String(p.id) === providerId) || null;
   const esPlanta = !!prov?.es_planta;
+  const cobraIva = !esPlanta && !!prov?.factura;
+  const netoNum = Number(neto);
+  const ivaUsd = cobraIva ? ivaDe(netoNum) : 0;
+  const totalUsd = cobraIva ? totalAPagar(netoNum, true) : 0;
 
   const hojaHref = `/api/admin/hoja?orden=${encodeURIComponent(orden)}&fecha=${fecha}&tramo=${tramo}`;
   const puedeHoja = saved && !dirty && !!providerId;
@@ -171,6 +178,20 @@ export default function DispatchRow({ orden, fecha, tramo, providers, initial, s
               aria-label="Neto en dólares"
             />
           </label>
+        )}
+        {providerId && cobraIva && (
+          <span
+            className="inline-flex items-center gap-1.5 text-xs font-mono text-adm-info border border-adm-info/40 bg-adm-info/10 rounded-md px-2 py-1"
+            title="Este proveedor entrega factura electrónica: se le paga el neto + 13% IVA. La hoja del chofer solo muestra el neto."
+          >
+            {ivaUsd > 0 ? (
+              <>
+                + IVA 13% ${ivaUsd.toFixed(2)} · <b>Total ${totalUsd.toFixed(2)}</b>
+              </>
+            ) : (
+              "Factura · +13% IVA"
+            )}
+          </span>
         )}
         {providerId && esPlanta && (
           <span className="text-[10px] uppercase tracking-wider font-bold text-adm-faint border border-adm-border-strong rounded-md px-2 py-1">
