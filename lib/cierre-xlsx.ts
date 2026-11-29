@@ -89,7 +89,7 @@ export async function construirCierreXlsx(
       r.esPlanta
         ? "De planta: no se le paga por servicio"
         : r.cobraIva
-          ? "Factura electronica: neto + 13% IVA"
+          ? "Factura electronica: +13% IVA en los viajes de la web"
           : "",
     ]);
     fila.getCell(5).numFmt = MONEDA;

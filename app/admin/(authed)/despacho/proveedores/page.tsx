@@ -41,7 +41,7 @@ export default async function ProveedoresPage({ searchParams }: { searchParams: 
         <h1 className="text-2xl md:text-3xl font-bold">Proveedores y choferes</h1>
         <p className="text-xs text-adm-faint mt-1">
           Los <b>de planta</b> no llevan neto en la hoja de servicio; a los externos siempre se les pone el neto.
-          Los que entregan <b>factura electrónica</b> cobran el neto más 13% de IVA (la hoja del chofer sigue mostrando solo el neto).
+          Los que entregan <b>factura electrónica</b> cobran 13% de IVA sobre el neto <b>solo en los viajes pagados por la web</b>; en WeTravel no (la hoja del chofer sigue mostrando solo el neto).
           &ldquo;Chat&rdquo; es el nombre tal cual aparece en WhatsApp.
         </p>
       </div>
@@ -74,7 +74,7 @@ export default async function ProveedoresPage({ searchParams }: { searchParams: 
           <label className="inline-flex items-center gap-2 text-sm text-adm-text-2">
             <input type="checkbox" name="es_planta" className="accent-[var(--adm-accent)]" /> De planta
           </label>
-          <label className="inline-flex items-center gap-2 text-sm text-adm-text-2" title="Entrega factura electrónica: se le paga neto + 13% IVA">
+          <label className="inline-flex items-center gap-2 text-sm text-adm-text-2" title="Entrega factura electrónica: +13% IVA en los viajes pagados por la web">
             <input type="checkbox" name="factura" className="accent-[var(--adm-accent)]" /> Factura (IVA 13%)
           </label>
         </div>
@@ -99,7 +99,7 @@ export default async function ProveedoresPage({ searchParams }: { searchParams: 
                 <th className="text-left font-medium px-3 py-3">Teléfono</th>
                 <th className="text-left font-medium px-3 py-3">Vehículo</th>
                 <th className="text-left font-medium px-3 py-3">Planta</th>
-                <th className="text-left font-medium px-3 py-3" title="Entrega factura electrónica: se le paga neto + 13% IVA">Factura · IVA 13%</th>
+                <th className="text-left font-medium px-3 py-3" title="Entrega factura electrónica: +13% IVA en los viajes pagados por la web">Factura · IVA 13%</th>
                 <th className="text-left font-medium px-3 py-3">Activo</th>
                 <th className="px-3 py-3"></th>
               </tr>

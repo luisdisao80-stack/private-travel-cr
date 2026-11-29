@@ -11,13 +11,15 @@
 -- =====================================================================
 
 -- ---------- 1. providers.factura ----------
--- true = el proveedor entrega factura electronica y se le paga el neto
--- acordado MAS 13% de IVA. La hoja de servicio sigue mostrando solo el neto.
+-- true = el proveedor entrega factura electronica. En los viajes que el
+-- cliente pago por la WEB (Tilopay) se le paga el neto MAS 13% de IVA; en los
+-- pagados por WeTravel no se suma nada. La hoja de servicio sigue mostrando
+-- solo el neto.
 alter table public.providers
   add column if not exists factura boolean not null default false;
 
 comment on column public.providers.factura is
-  U&'Entrega factura electr\00f3nica: se le paga neto + 13% IVA';
+  U&'Entrega factura electr\00f3nica: +13% IVA solo en viajes pagados por la web';
 
 -- ---------- 2. cierre_pagos.iva_usd ----------
 -- Al cerrar la semana se congela tambien el IVA de cada proveedor, para que

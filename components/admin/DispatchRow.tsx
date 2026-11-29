@@ -3,13 +3,13 @@
 import { useState, useTransition } from "react";
 import { Check, Loader2, AlertCircle, Image as ImageIcon, Download, Save, Share2 } from "lucide-react";
 import type { ActionResult } from "@/app/admin/(authed)/despacho/actions";
-import { ivaDe, totalAPagar } from "@/lib/cierre-semanal";
+import { ivaDe, llevaIva, totalAPagar, type OrigenPago } from "@/lib/cierre-semanal";
 
 export type ProviderOption = {
   id: number;
   nombre: string;
   es_planta: boolean;
-  /** Entrega factura electrónica: se le paga el neto + 13% IVA. */
+  /** Entrega factura electrónica: en los viajes pagados por la web se le suma 13% IVA. */
   factura?: boolean | null;
   vehiculo: string | null;
 };
@@ -18,6 +18,8 @@ type Props = {
   orden: string;
   fecha: string;
   tramo: number;
+  /** De dónde salió el pago de la reserva: solo "Web" lleva IVA. */
+  pago: OrigenPago;
   providers: ProviderOption[];
   initial: {
     provider_id: number | null;
@@ -32,7 +34,7 @@ type Props = {
 // Controles de asignación de UN tramo: proveedor + neto + nota + hoja.
 // Cliente para dar feedback inmediato (guardando → listo) y para ocultar el
 // neto cuando el proveedor elegido es de planta.
-export default function DispatchRow({ orden, fecha, tramo, providers, initial, saveAction, estadoAction }: Props) {
+export default function DispatchRow({ orden, fecha, tramo, pago, providers, initial, saveAction, estadoAction }: Props) {
   const [providerId, setProviderId] = useState<string>(initial.provider_id ? String(initial.provider_id) : "");
   const [neto, setNeto] = useState<string>(initial.neto_usd != null ? String(initial.neto_usd) : "");
   const [nota, setNota] = useState<string>(initial.nota);
@@ -44,7 +46,10 @@ export default function DispatchRow({ orden, fecha, tramo, providers, initial, s
 
   const prov = providers.find((p) => String(p.id) === providerId) || null;
   const esPlanta = !!prov?.es_planta;
-  const cobraIva = !esPlanta && !!prov?.factura;
+  // IVA 13% solo si el proveedor factura Y el cliente pagó por la web (Tilopay).
+  // En WeTravel no se suma nada aunque el proveedor facture.
+  const factura = !esPlanta && !!prov?.factura;
+  const cobraIva = factura && llevaIva(true, pago);
   const netoNum = Number(neto);
   const ivaUsd = cobraIva ? ivaDe(netoNum) : 0;
   const totalUsd = cobraIva ? totalAPagar(netoNum, true) : 0;
@@ -182,15 +187,27 @@ export default function DispatchRow({ orden, fecha, tramo, providers, initial, s
         {providerId && cobraIva && (
           <span
             className="inline-flex items-center gap-1.5 text-xs font-mono text-adm-info border border-adm-info/40 bg-adm-info/10 rounded-md px-2 py-1"
-            title="Este proveedor entrega factura electrónica: se le paga el neto + 13% IVA. La hoja del chofer solo muestra el neto."
+            title="Viaje pagado por la web y proveedor que factura: se le paga el neto + 13% IVA. La hoja del chofer solo muestra el neto."
           >
             {ivaUsd > 0 ? (
               <>
                 + IVA 13% ${ivaUsd.toFixed(2)} · <b>Total ${totalUsd.toFixed(2)}</b>
               </>
             ) : (
-              "Factura · +13% IVA"
+              "Con factura · +13% IVA"
             )}
+          </span>
+        )}
+        {providerId && factura && !cobraIva && (
+          <span
+            className="text-[10px] uppercase tracking-wider font-bold text-adm-faint border border-adm-border-strong rounded-md px-2 py-1"
+            title={
+              pago === "WeTravel"
+                ? "Pagado por WeTravel: no lleva IVA aunque el proveedor facture"
+                : "La reserva aún no está pagada: el 13% solo aplica si se paga por la web"
+            }
+          >
+            {pago === "WeTravel" ? "WeTravel · sin IVA" : "IVA 13% solo si paga por web"}
           </span>
         )}
         {providerId && esPlanta && (

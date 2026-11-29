@@ -164,7 +164,7 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
           <h2 className="text-sm font-bold">Por proveedor</h2>
           <p className="text-xs text-adm-muted mt-0.5">
             Los viajes que entraron por la web se pagan contra factura del proveedor; los de WeTravel, sin factura.
-            A los proveedores con <b>factura electrónica</b> se les paga el neto más 13% de IVA.
+            Si el proveedor entrega <b>factura electrónica</b>, en los viajes de la web se le suma 13% de IVA; en los de WeTravel no.
           </p>
         </div>
         <div className="overflow-x-auto">
@@ -200,7 +200,7 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
                     )}
                     {r.cobraIva && (
                       <div className="text-[11px] text-adm-info font-medium">
-                        Factura electrónica · neto + 13% IVA
+                        Factura electrónica · IVA 13% en los viajes de la web
                       </div>
                     )}
                   </td>

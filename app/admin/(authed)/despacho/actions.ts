@@ -98,8 +98,9 @@ export async function upsertProviderAction(fd: FormData): Promise<void> {
     chat_whatsapp: str(fd, "chat_whatsapp") || null,
     telefono: str(fd, "telefono") || null,
     es_planta: fd.get("es_planta") === "on",
-    // Entrega factura electrónica: se le paga el neto + 13% IVA (la hoja de
-    // servicio sigue mostrando solo el neto acordado).
+    // Entrega factura electrónica: en los viajes pagados por la web se le suma
+    // 13% IVA al neto; en WeTravel no. La hoja de servicio sigue mostrando
+    // solo el neto acordado.
     factura: fd.get("factura") === "on",
     vehiculo: str(fd, "vehiculo") || null,
     activo: idRaw ? fd.get("activo") === "on" : true,

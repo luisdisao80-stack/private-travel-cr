@@ -296,6 +296,7 @@ export default async function DespachoPage({ searchParams }: { searchParams: Sea
                         orden={t.orden}
                         fecha={fecha}
                         tramo={t.tramo}
+                        pago={t.pago}
                         providers={providers}
                         initial={{
                           provider_id: t.d?.provider_id ?? null,
