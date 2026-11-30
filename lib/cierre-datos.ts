@@ -8,6 +8,7 @@ import {
   type Cierre,
   type DispatchRow,
   type ResumenProveedor,
+  type ViajeCierre,
 } from "@/lib/cierre-semanal";
 
 /** Una fila de cierre_pagos: el monto congelado al momento de cerrar. */
@@ -170,6 +171,34 @@ export function pagadosDe(s: SemanaCierre): Record<string, boolean> {
   const m: Record<string, boolean> = {};
   for (const p of s.guardado) {
     m[String(p.provider_id ?? p.proveedor)] = p.pagado;
+  }
+  return m;
+}
+
+/**
+ * El cierre de UN proveedor: su resumen (congelado si la semana está cerrada,
+ * en vivo si no) y sus viajes de la semana. `providerId` null es la fila
+ * "(sin proveedor)". Devuelve null si ese proveedor no tiene nada esa semana.
+ */
+export function cierreDeProveedor(
+  s: SemanaCierre,
+  providerId: number | null
+): { resumen: ResumenProveedor; viajes: ViajeCierre[]; pagado: boolean } | null {
+  const mismo = (id: number | null) => (providerId == null ? id == null : id === providerId);
+  const resumen = cierreAPagar(s).porProveedor.find((r) => mismo(r.providerId));
+  if (!resumen) return null;
+  const viajes = s.cierre.viajes.filter((v) => mismo(v.providerId));
+  const pagado = s.guardado.find((p) => mismo(p.provider_id))?.pagado ?? false;
+  return { resumen, viajes, pagado };
+}
+
+/** Teléfono de WhatsApp de cada proveedor, por id, para el botón Compartir. */
+export async function telefonosProveedores(ids: number[]): Promise<Record<number, string>> {
+  const m: Record<number, string> = {};
+  if (!ids.length) return m;
+  const { data } = await supabaseAdmin.from("providers").select("id,telefono").in("id", ids);
+  for (const p of data || []) {
+    if (p.telefono) m[p.id] = String(p.telefono);
   }
   return m;
 }

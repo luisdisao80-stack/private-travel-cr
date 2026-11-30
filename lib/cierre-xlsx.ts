@@ -8,11 +8,14 @@
 // encabezado, azul para los subtotales, verde para lo que ya se pago.
 import ExcelJS from "exceljs";
 import {
-  rotuloSemana,
+  domingoDeLaSemana,
   fechaCorta,
+  rotuloSemana,
   type Cierre,
   type ResumenProveedor,
+  type ViajeCierre,
 } from "@/lib/cierre-semanal";
+import { hora12 } from "@/lib/hoja-servicio";
 
 const NARANJA = "FFEA580C";
 const AZUL = "FF1E3A8A";
@@ -226,4 +229,176 @@ export async function construirCierreXlsx(
 /** cierre-proveedores-2026-11-24.xlsx */
 export function nombreArchivoCierre(lunes: string): string {
   return `cierre-proveedores-${lunes}.xlsx`;
+}
+
+// ------------------------------------------------- Excel de UN proveedor
+// Lo que se le manda al proveedor por WhatsApp al cerrar la semana: solo sus
+// viajes, su neto, su IVA (si factura y el viaje entró por la web) y el total.
+// Misma regla que la hoja de servicio: nunca lleva teléfonos del cliente ni
+// el precio que pagó el cliente.
+
+export type CierreProveedorOpts = {
+  lunes: string;
+  /** Resumen del proveedor: congelado si la semana está cerrada, en vivo si no. */
+  resumen: ResumenProveedor;
+  /** Sus viajes de la semana, ya filtrados. */
+  viajes: ViajeCierre[];
+  /** false = la semana sigue abierta: el archivo sale marcado BORRADOR. */
+  cerrado: boolean;
+  /** Ya se le pagó (solo tiene sentido con la semana cerrada). */
+  pagado?: boolean;
+  /** PNG del logo para el encabezado; si no viene, va solo texto. */
+  logoPng?: Buffer;
+};
+
+export async function construirCierreProveedorXlsx(o: CierreProveedorOpts): Promise<Buffer> {
+  const { lunes, resumen: r, viajes, cerrado, pagado = false, logoPng } = o;
+  const wb = new ExcelJS.Workbook();
+  wb.creator = "Private Travel CR";
+  wb.created = new Date();
+
+  const ws = wb.addWorksheet("Cierre", {
+    views: [{ state: "frozen", ySplit: 6 }],
+    pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
+  });
+
+  // Encabezado: logo a la izquierda, título y semana a la derecha.
+  const ULTIMA = "I";
+  ws.getRow(1).height = 30;
+  ws.getRow(2).height = 22;
+  ws.getRow(3).height = 18;
+  if (logoPng) {
+    const img = wb.addImage({ buffer: logoPng as unknown as ExcelJS.Buffer, extension: "png" });
+    // 400x175 px → 160x70, cabe en las filas 1–3 con la columna A ancha.
+    ws.addImage(img, { tl: { col: 0, row: 0 }, ext: { width: 160, height: 70 } });
+  }
+  ws.mergeCells(`B1:${ULTIMA}1`);
+  ws.getCell("B1").value = `Cierre semanal · ${r.proveedor}`;
+  ws.getCell("B1").font = { bold: true, size: 16, color: { argb: AZUL } };
+  ws.getCell("B1").alignment = { vertical: "middle" };
+
+  ws.mergeCells(`B2:${ULTIMA}2`);
+  ws.getCell("B2").value = `Semana del ${fechaCorta(lunes)} al ${fechaCorta(domingoDeLaSemana(lunes))}`;
+  ws.getCell("B2").font = { size: 11, color: { argb: "FF374151" } };
+  ws.getCell("B2").alignment = { vertical: "middle" };
+
+  ws.mergeCells(`B3:${ULTIMA}3`);
+  ws.getCell("B3").value = cerrado
+    ? `${r.viajes} viaje(s) · semana cerrada` + (pagado ? " · PAGADO" : "")
+    : `BORRADOR · la semana no está cerrada y los montos pueden cambiar`;
+  ws.getCell("B3").font = cerrado
+    ? { size: 10, color: { argb: pagado ? VERDE : "FF6B7280" }, bold: pagado }
+    : { size: 10, bold: true, color: { argb: "FFDC2626" } };
+
+  if (!cerrado) {
+    // Marca grande para que nadie tome un borrador por un cierre.
+    ws.mergeCells(`A4:${ULTIMA}4`);
+    ws.getCell("A4").value = "BORRADOR";
+    ws.getCell("A4").font = { bold: true, size: 12, color: { argb: "FFDC2626" } };
+    ws.getCell("A4").alignment = { horizontal: "center" };
+    ws.getCell("A4").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF2F2" } };
+  } else {
+    ws.addRow([]);
+  }
+  ws.addRow([]);
+
+  const cab = ws.addRow([
+    "Fecha",
+    "Hora",
+    "Reserva",
+    "Cliente",
+    "Ruta (recoger en → llevar a)",
+    "Pax",
+    "Neto USD",
+    "IVA 13%",
+    "Total",
+  ]);
+  encabezado(ws, cab.number, NARANJA);
+
+  let gris = false;
+  let anterior = "";
+  for (const v of viajes) {
+    const lleva = v.cobraIva && v.netoUsd != null;
+    const fila = ws.addRow([
+      fechaCorta(v.fecha),
+      v.hora ? hora12(v.hora) : "",
+      v.orden + (v.tramo > 1 ? ` · tramo ${v.tramo}` : ""),
+      v.cliente,
+      v.ruta,
+      v.pax,
+      v.netoUsd,
+      lleva ? v.ivaUsd : null,
+      v.netoUsd == null ? null : Math.round((v.netoUsd + (lleva ? v.ivaUsd : 0)) * 100) / 100,
+    ]);
+    fila.getCell(7).numFmt = MONEDA;
+    fila.getCell(8).numFmt = MONEDA;
+    fila.getCell(9).numFmt = MONEDA;
+    fila.getCell(9).font = { bold: true };
+    fila.alignment = { vertical: "top", wrapText: true };
+    if (v.fecha !== anterior) {
+      gris = !gris;
+      anterior = v.fecha;
+    }
+    if (gris) {
+      fila.fill = { type: "pattern", pattern: "solid", fgColor: { argb: GRIS } };
+    }
+  }
+
+  if (viajes.length === 0) {
+    const vacia = ws.addRow(["Sin viajes esta semana"]);
+    vacia.font = { italic: true, color: { argb: "FF6B7280" } };
+  }
+
+  ws.addRow([]);
+  const tot = ws.addRow(["TOTAL A PAGAR", "", "", "", "", r.viajes, r.montoUsd, r.cobraIva ? r.ivaUsd : null, r.totalUsd]);
+  tot.font = { bold: true, color: { argb: BLANCO } };
+  tot.fill = { type: "pattern", pattern: "solid", fgColor: { argb: AZUL } };
+  tot.height = 22;
+  tot.getCell(7).numFmt = MONEDA;
+  tot.getCell(8).numFmt = MONEDA;
+  tot.getCell(9).numFmt = MONEDA;
+  tot.getCell(6).alignment = { horizontal: "right" };
+
+  ws.addRow([]);
+  const nota = ws.addRow([
+    r.cobraIva
+      ? "El IVA 13% aplica solo a los viajes pagados por la web; los de WeTravel van sin IVA."
+      : "Montos netos acordados por viaje; sin IVA.",
+  ]);
+  nota.font = { size: 9, color: { argb: "FF6B7280" } };
+  ws.mergeCells(`A${nota.number}:${ULTIMA}${nota.number}`);
+  const pie = ws.addRow(["Private Travel CR · privatetravelcr.com · info@privatetravelcr.com"]);
+  pie.font = { size: 9, color: { argb: "FF6B7280" } };
+  ws.mergeCells(`A${pie.number}:${ULTIMA}${pie.number}`);
+
+  ws.columns = [
+    { width: 22 },
+    { width: 10 },
+    { width: 18 },
+    { width: 24 },
+    { width: 44 },
+    { width: 6 },
+    { width: 12 },
+    { width: 11 },
+    { width: 12 },
+  ];
+
+  const buf = await wb.xlsx.writeBuffer();
+  return Buffer.from(buf);
+}
+
+/** "Transportes Mora S.A." → "transportes-mora-sa" */
+export function slugProveedor(nombre: string): string {
+  const s = nombre
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return s || "proveedor";
+}
+
+/** cierre-transportes-mora-2026-11-24.xlsx */
+export function nombreArchivoCierreProveedor(proveedor: string, lunes: string): string {
+  return `cierre-${slugProveedor(proveedor)}-${lunes}.xlsx`;
 }
