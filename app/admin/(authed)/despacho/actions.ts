@@ -330,8 +330,11 @@ export async function createManualBookingAction(fd: FormData): Promise<ManualRes
   const { error: insertErr } = await supabaseAdmin.from("bookings").insert({
     order_number: orderNumber,
     customer_name: customerName,
-    customer_email: customerEmail || null,
-    customer_phone: customerPhone || null,
+    // La columna no acepta NULL (ninguna reserva lo tiene): sin correo se guarda
+    // vacío, igual que las reservas antiguas sin correo. lib/email y el cron
+    // de recordatorios saltan el envío al cliente cuando está vacío.
+    customer_email: customerEmail || "",
+    customer_phone: customerPhone || "",
     flight_number: firstFlight,
     notes,
     items,
