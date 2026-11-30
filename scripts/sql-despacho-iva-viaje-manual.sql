@@ -16,7 +16,12 @@
 -- pagados por WeTravel no se suma nada. La hoja de servicio sigue mostrando
 -- solo el neto.
 alter table public.providers
-  add column if not exists factura boolean not null default false;
+  add column if not exists factura boolean not null default true;
+
+-- Regla de Diego (29-nov-2026): TODO proveedor externo factura las ventas web,
+-- asi que la bandera arranca en true; solo se desmarca por excepcion.
+update public.providers set factura = true where es_planta = false;
+alter table public.providers alter column factura set default true;
 
 comment on column public.providers.factura is
   U&'Entrega factura electr\00f3nica: +13% IVA solo en viajes pagados por la web';
