@@ -312,6 +312,13 @@ export async function GET(req: NextRequest) {
         return d != null && d.getTime() === t;
       }) ?? items[0];
 
+    // Reservas sin correo (viajes manuales de agencias): no hay a quien
+    // recordarle y Resend rechaza un `to` vacio.
+    if (!String(row.customer_email || "").trim()) {
+      skipped++;
+      continue;
+    }
+
     try {
       await resend.emails.send({
         from,
