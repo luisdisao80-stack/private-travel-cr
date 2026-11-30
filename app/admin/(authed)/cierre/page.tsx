@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Download, AlertTriangle, Lock, FileText } from "lucide-react";
-import { cargarMes, cargarSemana, cierreAPagar, pagadosDe } from "@/lib/cierre-datos";
+import { cargarMes, cargarSemana, cierreAPagar, pagadosDe, telefonosProveedores } from "@/lib/cierre-datos";
 import { CerrarSemana, MarcarPagado } from "@/components/admin/CierreControles";
+import CierreProveedorBotones from "@/components/admin/CierreProveedorBotones";
+import { nombreArchivoCierreProveedor } from "@/lib/cierre-xlsx";
 import { cerrarSemanaAction, marcarPagadoAction, reabrirSemanaAction } from "./actions";
 import { hora12 } from "@/lib/hoja-servicio";
 import {
@@ -37,6 +39,9 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
   const cierre = cierreAPagar(semana);
   const pagados = pagadosDe(semana);
   const mes = await cargarMes(lunes.slice(0, 7));
+  const telefonos = await telefonosProveedores(
+    cierre.porProveedor.flatMap((r) => (r.providerId != null && !r.esPlanta ? [r.providerId] : []))
+  );
 
   const terminada = domingo <= hoyCR();
   const conFactura = cierre.porProveedor.reduce((t, r) => t + r.viajesConFactura, 0);
@@ -165,6 +170,8 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
           <p className="text-xs text-adm-muted mt-0.5">
             Los viajes que entraron por la web se pagan contra factura del proveedor; los de WeTravel, sin factura.
             Si el proveedor entrega <b>factura electrónica</b>, en los viajes de la web se le suma 13% de IVA; en los de WeTravel no.
+            Cada proveedor tiene su propio Excel con solo sus viajes, para mandárselo por WhatsApp
+            {semana.cerrado ? "." : " (mientras la semana esté abierta sale marcado BORRADOR)."}
           </p>
         </div>
         <div className="overflow-x-auto">
@@ -179,12 +186,13 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
                 <th className="px-4 py-2 text-right font-semibold">IVA 13%</th>
                 <th className="px-4 py-2 text-right font-semibold">Total</th>
                 <th className="px-4 py-2 text-left font-semibold">Pago</th>
+                <th className="px-4 py-2 text-left font-semibold">Excel</th>
               </tr>
             </thead>
             <tbody>
               {cierre.porProveedor.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="text-center text-adm-faint py-12 text-sm">
+                  <td colSpan={9} className="text-center text-adm-faint py-12 text-sm">
                     No hay viajes despachados en esta semana.
                   </td>
                 </tr>
@@ -238,6 +246,24 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
                       <span className="text-xs text-adm-faint">Cerrá la semana primero</span>
                     )}
                   </td>
+                  <td className="px-4 py-3">
+                    {r.esPlanta ? (
+                      <span className="text-xs text-adm-faint">—</span>
+                    ) : (
+                      <CierreProveedorBotones
+                        semana={lunes}
+                        providerId={r.providerId}
+                        proveedor={r.proveedor}
+                        telefono={r.providerId != null ? telefonos[r.providerId] ?? null : null}
+                        viajes={r.viajes}
+                        totalUsd={r.totalUsd}
+                        lunesTexto={fechaCorta(lunes)}
+                        domingoTexto={fechaCorta(domingo)}
+                        cerrado={semana.cerrado}
+                        nombreArchivo={nombreArchivoCierreProveedor(r.proveedor, lunes)}
+                      />
+                    )}
+                  </td>
                 </tr>
               ))}
               {cierre.porProveedor.length > 0 && (
@@ -253,7 +279,7 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
                     {cierre.totalIvaUsd > 0 ? usd(cierre.totalIvaUsd) : "—"}
                   </td>
                   <td className="px-4 py-3 text-right font-mono text-adm-accent">{usd(cierre.totalAPagarUsd)}</td>
-                  <td className="px-4 py-3" />
+                  <td className="px-4 py-3" colSpan={2} />
                 </tr>
               )}
             </tbody>
