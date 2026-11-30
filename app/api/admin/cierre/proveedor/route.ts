@@ -5,12 +5,12 @@
 //
 // `semana` es el lunes (si cae en otro día se corrige al lunes de esa
 // semana); `provider` es providers.id, o vacío para la fila "(sin proveedor)".
-// Si la semana está cerrada salen los montos congelados en cierre_pagos; si
-// no, los calculados en vivo y el archivo va marcado BORRADOR. Requiere la
+// Formato de "Control Pagos. Semana.xlsx" de Diego: sección WEB (con IVA
+// 13% en fórmulas) y sección LINK/WeTravel (sin IVA), con los montos a pagar
+// al pie. Si la semana está cerrada, N1 dice "Semana cerrada" y se avisa si
+// el detalle ya no cuadra con lo congelado; si no, va marcado BORRADOR. Requiere la
 // cookie de sesión del admin. Nunca lleva teléfonos del cliente ni lo que
 // pagó el cliente.
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { isAdminAuthed } from "@/lib/admin-auth";
 import { cargarSemana, cierreDeProveedor } from "@/lib/cierre-datos";
 import { construirCierreProveedorXlsx, nombreArchivoCierreProveedor } from "@/lib/cierre-xlsx";
@@ -18,14 +18,6 @@ import { esFechaIso, hoyCR, lunesDeLaSemana } from "@/lib/cierre-semanal";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-let logoPromise: Promise<Buffer | undefined> | null = null;
-function logo(): Promise<Buffer | undefined> {
-  if (!logoPromise) {
-    logoPromise = readFile(join(process.cwd(), "public/logo-ptcr.png")).catch(() => undefined);
-  }
-  return logoPromise;
-}
 
 export async function GET(request: Request) {
   if (!(await isAdminAuthed())) {
@@ -53,7 +45,6 @@ export async function GET(request: Request) {
     viajes: prov.viajes,
     cerrado: semana.cerrado,
     pagado: prov.pagado,
-    logoPng: await logo(),
   });
 
   return new Response(new Uint8Array(xlsx), {

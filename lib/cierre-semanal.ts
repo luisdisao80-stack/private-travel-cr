@@ -152,6 +152,10 @@ export type ViajeCierre = {
   tramo: number;
   cliente: string;
   ruta: string;
+  /** Dónde se recoge (hotel/dirección si lo hay; si no, la localidad). */
+  desde: string;
+  /** Dónde se deja (hotel/dirección si lo hay; si no, la localidad). */
+  hasta: string;
   hora: string;
   pax: number;
   providerId: number | null;
@@ -245,6 +249,8 @@ export function armarCierre(
       tramo: d.tramo,
       cliente: b?.customer_name || "—",
       ruta,
+      desde: it?.pickupPlace?.trim() || it?.fromName || "",
+      hasta: it?.dropoffPlace?.trim() || it?.toName || "",
       hora: it?.pickupTime || "",
       pax: it?.passengers ?? 0,
       providerId: d.provider_id,
