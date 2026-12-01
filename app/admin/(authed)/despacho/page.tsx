@@ -328,6 +328,7 @@ export default async function DespachoPage({ searchParams }: { searchParams: Sea
         <div className="relative">
           <CalendarDays size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-adm-faint pointer-events-none" />
           <input
+            key={fecha}
             type="date"
             name="fecha"
             defaultValue={fecha}
