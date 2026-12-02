@@ -123,22 +123,23 @@ export default function PopularRoutes({ routes }: { routes: HomeRoute[] }) {
             <span className="text-slate-900 font-semibold">{t.routes.routesAvailable}</span>{" "}
             {t.routes.inCostaRica}
           </p>
-          {/* In-content contextual link to the money landing page. Editorial
-              body links carry more weight than the footer link, and the
-              exact-keyword anchor ("private transportation in Costa Rica")
-              reinforces the ranking signal for the generic queries that were
-              stuck at position ~10 in GSC (2026-07). */}
+          {/* In-content contextual links to the two supporting landings.
+              Editorial body links carry more weight than the footer link.
+              Anchors describe what each page targets: "private driver"
+              (/private-transportation-costa-rica was re-targeted to that
+              cluster in 2026-12 so it stops competing with the home for
+              "private transportation") and "airport transfers". */}
           <p className="text-slate-500 mb-5 text-sm">
             {lang === "en" ? (
               <>
-                Learn more about our{" "}
+                Need more than a transfer?{" "}
                 <Link
                   href="/private-transportation-costa-rica"
                   className="text-orange-600 font-semibold underline-offset-4 hover:underline"
                 >
-                  private transportation in Costa Rica
+                  Hire a private driver in Costa Rica
                 </Link>{" "}
-                and{" "}
+                by the day, or see our{" "}
                 <Link
                   href="/costa-rica-airport-transfers"
                   className="text-orange-600 font-semibold underline-offset-4 hover:underline"
@@ -149,14 +150,14 @@ export default function PopularRoutes({ routes }: { routes: HomeRoute[] }) {
               </>
             ) : (
               <>
-                Conocé más sobre nuestro{" "}
+                ¿Necesitás más que un traslado?{" "}
                 <Link
                   href="/private-transportation-costa-rica"
                   className="text-orange-600 font-semibold underline-offset-4 hover:underline"
                 >
-                  transporte privado en Costa Rica
+                  Contratá un chofer privado en Costa Rica
                 </Link>{" "}
-                y los{" "}
+                por día, o mirá los{" "}
                 <Link
                   href="/costa-rica-airport-transfers"
                   className="text-orange-600 font-semibold underline-offset-4 hover:underline"

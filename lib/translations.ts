@@ -145,9 +145,9 @@ export const translations = {
     // HERO
     hero: {
       badge: "PREMIUM PRIVATE TRANSPORTATION",
-      titlePart1: "Costa Rica Shuttle",
-      titlePart2: "& La Fortuna Tours",
-      subtitle: "Private door-to-door service + small-group La Fortuna tours.",
+      titlePart1: "Private Transportation",
+      titlePart2: "in Costa Rica",
+      subtitle: "Door-to-door private transfers from SJO & LIR, plus small-group La Fortuna tours.",
       features: "Instant quotes · Bilingual drivers · Door-to-door",
       ctaQuote: "Get Quote Now",
       ctaWhatsapp: "Direct WhatsApp",
@@ -806,9 +806,9 @@ export const translations = {
 
     hero: {
       badge: "PREMIUM PRIVATE TRANSPORTATION",
-      titlePart1: "Shuttle en Costa Rica",
-      titlePart2: "y Tours en La Fortuna",
-      subtitle: "Servicio privado puerta a puerta + tours grupales en La Fortuna.",
+      titlePart1: "Transporte Privado",
+      titlePart2: "en Costa Rica",
+      subtitle: "Traslados privados puerta a puerta desde SJO y LIR, más tours grupales en La Fortuna.",
       features: "Cotización instantánea · Chofer bilingüe · Puerta a puerta",
       ctaQuote: "Cotizar Ahora",
       ctaWhatsapp: "WhatsApp Directo",

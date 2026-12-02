@@ -19,19 +19,15 @@ export default function Footer() {
   // to declutter; Routes and Tours are in the navbar too but a second
   // link from the footer doesn't hurt).
   //
-  // "Private Transportation" (/private-transportation-costa-rica) is the
-  // money landing page for the generic "costa rica private transportation
-  // / transfers" queries. GSC (2026-07) showed those queries getting lots
-  // of impressions but ~5% CTR — a classic position-10 signal — and the
-  // landing had ZERO internal links pointing at it. This site-wide footer
-  // link with exact-keyword anchor text is the fastest lever to push it
-  // from page-1-bottom toward top 5. Anchor text is deliberately the
-  // keyword ("Private Transportation" / "Transporte Privado"), not a
-  // generic "Services", because anchor text is a ranking signal.
+  // /private-transportation-costa-rica was re-targeted (2026-12) from the
+  // generic "private transportation" head term — which the HOME already
+  // ranks for, so the two pages were cannibalising each other — to the
+  // "private driver costa rica" cluster. The anchor text follows: it is a
+  // ranking signal, so it must say what the page is now about.
   const quickLinks = lang === "en"
     ? [
         { label: "Home", href: "/#inicio" },
-        { label: "Private Transportation", href: "/private-transportation-costa-rica" },
+        { label: "Private Driver", href: "/private-transportation-costa-rica" },
         { label: "Routes", href: "/routes" },
         { label: "Tours", href: "/tours" },
         { label: "Hotels", href: "/hotels" },
@@ -42,7 +38,7 @@ export default function Footer() {
       ]
     : [
         { label: "Inicio", href: "/#inicio" },
-        { label: "Transporte Privado", href: "/private-transportation-costa-rica" },
+        { label: "Chofer Privado", href: "/private-transportation-costa-rica" },
         { label: "Rutas", href: "/routes" },
         { label: "Tours", href: "/tours" },
         { label: "Hoteles", href: "/hotels" },
