@@ -20,61 +20,56 @@ import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { siteConfig } from "@/lib/site-config";
 import { getGoogleReviews } from "@/lib/google-reviews";
 
-// SEO target query cluster (GSC, last 3 months to 2026-08-23, by impressions):
-//   - "costa rica ground transportation"   975 impr  pos 16.6   0 clicks
+// History: the 2026-08 version of this page targeted the "private
+// transportation / private shuttle costa rica" cluster. GSC later showed
+// those clicks were landing on the HOME, not here (see RE-TARGET note
+// below), so the cluster notes that followed are kept only as context:
+//
 //   - "costa rica private transportation"  705 impr  pos  3.8  45 clicks
 //   - "private shuttle costa rica"         692 impr  pos  5.0  33 clicks
 //   - "private transportation costa rica"  629 impr  pos  3.0  28 clicks
-//   - "costa rica transportation"          453 impr  pos 16.8   1 click
-//   - "costa rica airport transfers"       436 impr  pos 14.3   2 clicks
-//   - "costa rica airport shuttle"         371 impr  pos 23.8   0 clicks
 //   - "private transportation in costa rica" 358 impr pos 3.2  50 clicks
 //
-// Two distinct groups. The "private ..." variants already rank top 5 and
-// convert (156 of the cluster's 159 clicks) — do not disturb the H1, which
-// exact-matches them. The generic variants ("ground transportation",
-// "transportation", "airport shuttle") sit on page 2-3 with essentially
-// zero clicks; that's the ~1,800 impressions of headroom left on this page.
-//
-// The title used to read "Private Transportation in Costa Rica from $135 |
-// Private Driver & Transfers" — 74 chars before the "| Private Travel CR"
-// template, so Google truncated it mid-phrase and the price never showed.
-// The version below is 53 chars, exact-matches the highest-converting query
-// verbatim, and keeps the price visible.
+// The generic variants ("ground transportation",
+// "transportation", "airport shuttle") never moved off page 2-3 here either.
 
+// RE-TARGET (GSC review 2026-12-02). This page carried the exact head-term
+// title "Costa Rica Private Transportation & Shuttles" while the HOME is the
+// URL Google actually ranks for "private transportation (in) costa rica",
+// "costa rica private transportation", "private transfers costa rica" and
+// "private shuttle costa rica" (top 3 until the Nov-2026 core update, then
+// 4-6). This page sat at positions 36-63 for the same queries with ~0
+// clicks — two of our own pages competing. The home now owns the head term
+// (see app/page.tsx) and this page targets the "private driver" cluster,
+// which has demand of its own and no page yet: "private driver costa rica"
+// (pos 23), "costa rica private driver" (pos 41), "private drivers in costa
+// rica" (pos 24), "hire a private driver in costa rica". Keep the H1,
+// title, headings and FAQ on "private driver"; do not drift back to
+// "private transportation" or the cannibalisation returns.
 export const metadata: Metadata = {
-  title: "Costa Rica Private Transportation & Shuttles from $125",
-  // 154 chars — the previous one ran 231 and Google cut it before the
-  // reviews. Leads with the two phrasings travelers actually type
-  // ("private transportation", "airport shuttle") and keeps the price.
+  // 45 chars + the "| Private Travel CR" template = 65. Price kept visible.
+  title: "Hire a Private Driver in Costa Rica from $125",
   description:
-    "Private transportation and airport shuttles across Costa Rica from $125 per vehicle. Bilingual driver, door-to-door from SJO and LIR. ⭐ 5.0 · 200+ reviews.",
+    "Hire a private driver in Costa Rica from $125 per vehicle: bilingual, ICT-licensed drivers for transfers, full days and multi-day trips. ⭐ 5.0 · 200+ reviews.",
   keywords: [
-    "private transportation costa rica",
-    "private transportation in costa rica",
     "private driver costa rica",
     "private driver in costa rica",
+    "costa rica private driver",
+    "private drivers in costa rica",
     "hire a private driver costa rica",
+    "hire a private driver in costa rica",
     "english speaking driver costa rica",
-    "private shuttle costa rica",
-    "costa rica private transfers",
-    "private transfers costa rica",
-    "costa rica private transportation",
-    "door-to-door costa rica shuttle",
-    "private transfer SJO airport",
-    "private transfer LIR airport",
-    "costa rica ground transportation",
-    "ground transportation costa rica",
-    "costa rica airport transfers",
-    "costa rica airport transfer",
-    "costa rica airport transportation",
-    "private shuttle service costa rica",
+    "costa rica driver for hire",
+    "private chauffeur costa rica",
+    "private driver costa rica cost",
+    "private driver costa rica per day",
+    "multi-day private driver costa rica",
   ],
   alternates: { canonical: "/private-transportation-costa-rica" },
   openGraph: {
-    title: "Private Transportation & Private Drivers in Costa Rica from $125",
+    title: "Hire a Private Driver in Costa Rica from $125",
     description:
-      "Private transportation with your own bilingual private driver across Costa Rica. From $125 USD. ⭐ 5.0 · 200+ reviews · ICT licensed · free child seats · instant booking.",
+      "Your own bilingual private driver in Costa Rica: airport transfers, point-to-point trips, full days and multi-day itineraries. From $125 USD. ⭐ 5.0 · 200+ reviews · ICT licensed.",
     url: `${siteConfig.siteUrl}/private-transportation-costa-rica`,
     siteName: siteConfig.name,
     type: "website",
@@ -84,15 +79,15 @@ export const metadata: Metadata = {
         url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: "Private transportation in Costa Rica — Private Travel CR",
+        alt: "Private driver in Costa Rica — Private Travel CR",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Private Transportation in Costa Rica from $125",
+    title: "Hire a Private Driver in Costa Rica from $125",
     description:
-      "Door-to-door private transportation across Costa Rica. From $125 USD. ⭐ 5.0 · 200+ reviews.",
+      "Bilingual private drivers for transfers, full days and multi-day trips across Costa Rica. From $125 USD. ⭐ 5.0 · 200+ reviews.",
     images: [siteConfig.ogImage],
   },
 };
@@ -108,6 +103,29 @@ const POPULAR_ROUTES = [
   { from: "LIR Airport", to: "La Fortuna", price: 225, duration: "3 h", slug: "lir-to-la-fortuna" },
   { from: "LIR Airport", to: "Papagayo", price: 95, duration: "30 min", slug: "lir-liberia-int-airport-to-papagayo-peninsula-guanacaste" },
   { from: "La Fortuna", to: "Monteverde", price: 255, duration: "3 h", slug: "la-fortuna-to-monteverde" },
+];
+
+// Private-driver day rates (per vehicle, up to 10 h/day). See the DAY RATES
+// block below for where the numbers come from.
+const DAY_RATES = [
+  {
+    title: "Full day in La Fortuna",
+    price: 200,
+    detail:
+      "Driver and vehicle at your disposal around Arenal: hanging bridges, waterfall, hot springs, Río Celeste. Starts and ends at your La Fortuna hotel.",
+  },
+  {
+    title: "Full day in other areas",
+    price: 300,
+    detail:
+      "Same service in Monteverde, Manuel Antonio, Guanacaste or the Central Valley, or a long one-way day with stops along the route.",
+  },
+  {
+    title: "Multi-day private driver",
+    price: 350,
+    detail:
+      "The same driver and van stay with your group for your whole itinerary. Driver's lodging and meals are included in the daily rate.",
+  },
 ];
 
 const INCLUDED_FEATURES = [
@@ -160,8 +178,8 @@ const VEHICLES = [
 // FAQ text to match the visible answer verbatim, so both render from FAQS.
 const FAQS = [
   {
-    q: "How much does private transportation cost in Costa Rica?",
-    a: "Private transportation in Costa Rica starts at $125 USD per vehicle for short routes (e.g. LIR Airport to Papagayo Peninsula) and goes up to ~$420 USD for the longest popular routes (SJO Airport to Papagayo Peninsula). Most popular routes are between $220-$260. The price is per vehicle, not per person, so the cost stays the same for groups of 1 to 5 in a standard van.",
+    q: "How much does a private driver cost in Costa Rica?",
+    a: "Point-to-point transfers with a private driver start at $125 USD per vehicle for short routes (e.g. LIR Airport to Papagayo Peninsula); most popular routes are between $220 and $260. By the day, a private driver costs from $200 for a full day around La Fortuna, from $300 for a full day in other areas, and from $350 per day for a multi-day itinerary where the same driver and van stay with you (driver's lodging and meals included). All prices are per vehicle, not per person, and include fuel, tolls and taxes. Gratuity is optional.",
   },
   {
     q: "Is private transportation worth it vs. a shared shuttle?",
@@ -172,11 +190,11 @@ const FAQS = [
     a: "Every private transfer includes door-to-door pickup, a professional bilingual driver, a modern vehicle (2024 or newer), flight tracking on airport pickups, free child seats (infant, convertible, booster), bottled water, on-board WiFi, all tolls and taxes. No hidden fees.",
   },
   {
-    q: "Do I get a private driver in Costa Rica?",
-    a: "Yes. Every private transfer includes your own professional private driver — a vetted, fully licensed, bilingual (English–Spanish) local who knows Costa Rica's roads and drives you door to door. It's not a rideshare app or a shared pool: the same driver is dedicated to your group for the trip, tracks your flight, waits if you're delayed, helps with luggage, and can stay with you for multi-day trips or full-day tours.",
+    q: "Can I hire the same private driver for a full day or several days?",
+    a: "Yes. Every transfer comes with your own professional private driver — a vetted, fully licensed, bilingual (English–Spanish) local who knows Costa Rica's roads and drives you door to door. You can also hire the driver by the day: a full day of touring around La Fortuna or any other area, or a multi-day itinerary where the same driver and vehicle stay with your group for the whole trip. It's not a rideshare app or a shared pool: the driver is dedicated to you, tracks your flight, waits if you're delayed and helps with luggage.",
   },
   {
-    q: "How far in advance should I book private transportation?",
+    q: "How far in advance should I book a private driver?",
     a: "In high season (December-April) we recommend booking at least 1 week ahead, especially for holiday weeks. In low season (May-November), 2-3 days is usually enough. Last-minute bookings are accepted via WhatsApp if a vehicle is available.",
   },
   {
@@ -236,10 +254,10 @@ export default async function PrivateTransportationCostaRicaPage() {
       {
         "@type": "Service",
         "@id": `${pageUrl}#service`,
-        serviceType: "Private transportation",
-        name: "Private Transportation in Costa Rica",
+        serviceType: "Private driver",
+        name: "Private Driver in Costa Rica",
         description:
-          "Door-to-door private transfers across Costa Rica from SJO and LIR airports to La Fortuna, Monteverde, Manuel Antonio, Tamarindo and any destination. Priced per vehicle, not per person.",
+          "Bilingual private drivers for airport transfers, point-to-point trips, full days and multi-day itineraries across Costa Rica. Priced per vehicle, not per person.",
         provider: {
           "@type": "LocalBusiness",
           name: siteConfig.name,
@@ -267,7 +285,7 @@ export default async function PrivateTransportationCostaRicaPage() {
           {
             "@type": "ListItem",
             position: 2,
-            name: "Private Transportation in Costa Rica",
+            name: "Private Driver in Costa Rica",
             item: pageUrl,
           },
         ],
@@ -297,7 +315,7 @@ export default async function PrivateTransportationCostaRicaPage() {
           </div>
 
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold leading-tight mb-6 tracking-tight">
-            Private Transportation
+            Private Driver
             <br />
             <span className="text-orange-600">
               in Costa Rica
@@ -305,9 +323,9 @@ export default async function PrivateTransportationCostaRicaPage() {
           </h1>
 
           <p className="text-lg md:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed mb-8">
-            Door-to-door private transfers from <strong className="text-slate-900">$125 USD</strong>.
-            Modern vehicles, your own private bilingual driver, flight tracking
-            included. One flat price per vehicle — not per person.
+            Hire your own bilingual private driver from <strong className="text-slate-900">$125 USD</strong> per
+            transfer, or by the day for tours and multi-day itineraries. Modern
+            vehicles, flight tracking included. One flat price per vehicle — not per person.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -335,18 +353,18 @@ export default async function PrivateTransportationCostaRicaPage() {
       <section className="px-4 py-16 border-t border-slate-200">
         <div className="max-w-4xl mx-auto">
           <h2 className="text-3xl md:text-4xl font-bold text-blue-900 mb-6 text-center">
-            What is private transportation in Costa Rica?
+            What does hiring a private driver in Costa Rica mean?
           </h2>
           <div className="prose prose-invert max-w-none text-slate-600 leading-relaxed text-lg space-y-4">
             <p>
-              Private transportation in Costa Rica means a vehicle reserved
-              exclusively for your group — no shared rides, no other passengers,
-              no detours. You choose the pickup time, the pickup address (any
-              hotel, Airbnb, or location in the country), and the destination.
-              A professional bilingual driver arrives in a modern van or SUV and
-              takes you directly there. It&apos;s the simplest way to handle all
-              your ground transportation in Costa Rica — from the moment you land
-              until you&apos;re back at the airport.
+              Hiring a private driver in Costa Rica means a vehicle and a
+              driver reserved exclusively for your group — no shared rides, no
+              other passengers, no detours. You choose the pickup time, the
+              pickup address (any hotel, Airbnb, or location in the country),
+              and the destination. A professional bilingual driver arrives in a
+              modern van or SUV and takes you directly there, for a single
+              transfer, a full day of touring, or your entire trip — from the
+              moment you land until you&apos;re back at the airport.
             </p>
             <p>
               Most travelers start with an{" "}
@@ -359,7 +377,7 @@ export default async function PrivateTransportationCostaRicaPage() {
             </p>
             <p>
               Unlike a shared shuttle (which costs about <strong className="text-orange-600">$55 per person</strong>{" "}
-              and stops at multiple hotels along the way), private transportation
+              and stops at multiple hotels along the way), a private driver
               is priced <strong className="text-orange-600">per vehicle</strong>{" "}
               — same total cost whether you're 1 traveler or 5. For families,
               couples, and groups of 3 or more, private transfers are typically
@@ -386,11 +404,12 @@ export default async function PrivateTransportationCostaRicaPage() {
               2026 Rates · All Taxes Included
             </span>
             <h2 className="mt-3 text-3xl md:text-4xl font-bold text-blue-900">
-              Private transportation prices in Costa Rica
+              Private driver rates in Costa Rica
             </h2>
             <p className="mt-4 text-slate-500 max-w-2xl mx-auto">
               Per vehicle, not per person. Same price for 1 or 5 passengers
               in a standard van. Larger vans for groups of 6+ are also available.
+              Point-to-point transfers below; day rates further down.
             </p>
           </div>
 
@@ -439,6 +458,43 @@ export default async function PrivateTransportationCostaRicaPage() {
               Browse all 1,200+ routes →
             </Link>
           </p>
+
+          {/* DAY RATES — the content that makes this page the "private
+              driver" page and not a copy of the home. Figures follow Diego's
+              rules (2026-11): local full day in La Fortuna $200 (Staria, 1-5
+              pax); full day outside La Fortuna $300; multi-day driver $350
+              per day, driver's lodging and meals included. Gratuity is never
+              included and always optional. */}
+          <div className="mt-12">
+            <h3 className="text-2xl md:text-3xl font-bold text-blue-900 text-center mb-2">
+              Private driver by the day
+            </h3>
+            <p className="text-center text-slate-500 max-w-2xl mx-auto mb-8">
+              Keep your driver and vehicle for a full day of touring, or for
+              your whole trip. Up to 10 hours per day, fuel and tolls included.
+            </p>
+            <div className="grid md:grid-cols-3 gap-4">
+              {DAY_RATES.map((d) => (
+                <div
+                  key={d.title}
+                  className="rounded-2xl border border-slate-200 bg-slate-50/50 p-6 text-center"
+                >
+                  <p className="text-xs font-semibold tracking-widest text-orange-600 uppercase">
+                    {d.title}
+                  </p>
+                  <p className="mt-3 text-3xl font-bold text-blue-900">
+                    from ${d.price}
+                    <span className="text-base font-medium text-slate-500"> / day</span>
+                  </p>
+                  <p className="mt-3 text-sm text-slate-600 leading-relaxed">{d.detail}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-6 text-center text-sm text-slate-500">
+              Driver gratuity is not included and is always optional. Message
+              Diego on WhatsApp with your dates and we&apos;ll plan the days with you.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -592,7 +648,7 @@ export default async function PrivateTransportationCostaRicaPage() {
       <section className="px-4 py-16 border-t border-slate-200 bg-gradient-to-b from-transparent via-amber-500/[0.02] to-transparent">
         <div className="max-w-4xl mx-auto">
           <h2 className="text-3xl md:text-4xl font-bold text-blue-900 mb-10 text-center">
-            Private transportation vs other options
+            Private driver vs other options
           </h2>
 
           <div className="space-y-4">
@@ -687,7 +743,7 @@ export default async function PrivateTransportationCostaRicaPage() {
       <section className="px-4 py-16 border-t border-slate-200 bg-gradient-to-b from-amber-500/[0.02] to-transparent">
         <div className="max-w-3xl mx-auto">
           <h2 className="text-3xl md:text-4xl font-bold text-blue-900 mb-10 text-center">
-            Private transportation FAQs
+            Private driver FAQs
           </h2>
           <div className="space-y-4">
             {FAQS.map((f) => (
@@ -715,7 +771,7 @@ export default async function PrivateTransportationCostaRicaPage() {
             <div className="absolute -top-32 -right-32 w-96 h-96 bg-orange-100 rounded-full blur-[100px] pointer-events-none" />
             <div className="relative">
               <h2 className="text-3xl md:text-4xl font-bold text-blue-900 mb-4">
-                Ready to book your private transfer?
+                Ready to book your private driver?
               </h2>
               <p className="text-lg text-slate-600 max-w-xl mx-auto mb-8">
                 Instant quote in under a minute. Confirm with a card payment.

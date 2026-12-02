@@ -25,8 +25,11 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.siteUrl),
+  // Default title only applies to pages without one of their own (the home
+  // sets `title.absolute` in app/page.tsx). Kept generic on purpose so no
+  // stray page competes with the home for "private transportation".
   title: {
-    default: "Costa Rica Private Shuttles from $125 — Door-to-Door | 2026",
+    default: "Private Travel CR — Private Shuttles & Transfers in Costa Rica",
     template: "%s | Private Travel CR",
   },
   description: siteConfig.descriptionEN,
@@ -52,7 +55,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Costa Rica Private Shuttles from $125 — Door-to-Door | 2026",
+    title: "Private Travel CR — Private Shuttles & Transfers in Costa Rica",
     description: siteConfig.descriptionEN,
     url: siteConfig.siteUrl,
     siteName: siteConfig.name,
@@ -70,7 +73,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Costa Rica Private Shuttles from $125 — Door-to-Door | 2026",
+    title: "Private Travel CR — Private Shuttles & Transfers in Costa Rica",
     description: siteConfig.descriptionEN,
     images: [siteConfig.ogImage],
   },

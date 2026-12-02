@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import Hero from "@/components/Hero";
 import Navbar from "@/components/Navbar";
@@ -9,6 +10,7 @@ import { getAllLocations, getTopRoutesForHome } from "@/lib/routes-db";
 import { getAllHotels } from "@/lib/hotels-db";
 import { getGoogleReviews } from "@/lib/google-reviews";
 import { getAllPosts } from "@/lib/blog";
+import { siteConfig } from "@/lib/site-config";
 
 /*
  * LCP perf: dynamic-import every below-the-fold client section. With the
@@ -30,6 +32,41 @@ const BlogHighlights = dynamic(() => import("@/components/BlogHighlights"));
 const FAQSection = dynamic(() => import("@/components/FAQSection"));
 
 export const revalidate = 86400;
+
+// SEO (GSC, 2-dic-2026): the home is the page Google already ranks for the
+// head terms "private transportation (in) costa rica", "costa rica private
+// transportation", "private transfers costa rica" and "private shuttle
+// costa rica" (top 3 until the Nov-2026 core update, then slipped to 4-6).
+// Until now it had NO title of its own — it inherited the layout default
+// ("Costa Rica Private Shuttles from $125 — Door-to-Door | 2026") while
+// /private-transportation-costa-rica carried the exact head-term title, so
+// two of our pages competed for the same query. The home now owns the head
+// term explicitly; that landing was re-targeted to "private driver".
+// `title.absolute` skips the "| Private Travel CR" template so the brand
+// is placed by hand and the title stays under ~65 chars.
+export const metadata: Metadata = {
+  title: { absolute: "Private Transportation in Costa Rica from $125 | Private Travel CR" },
+  description:
+    "Private transportation in Costa Rica from $125 per vehicle. Door-to-door private transfers from SJO & LIR to La Fortuna, Monteverde and more. ⭐ 5.0 · 200+ reviews.",
+  alternates: { canonical: "/", languages: { "en-US": "/" } },
+  openGraph: {
+    title: "Private Transportation in Costa Rica from $125 | Private Travel CR",
+    description:
+      "Door-to-door private transfers and shuttles across Costa Rica from $125 per vehicle. Bilingual drivers, flight tracking, free child seats. ⭐ 5.0 · 200+ reviews.",
+    url: siteConfig.siteUrl,
+    siteName: siteConfig.name,
+    locale: "en_US",
+    type: "website",
+    images: [{ url: siteConfig.ogImage, width: 1200, height: 630, alt: "Private transportation in Costa Rica — Private Travel CR" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Private Transportation in Costa Rica from $125 | Private Travel CR",
+    description:
+      "Door-to-door private transfers across Costa Rica from $125 per vehicle. ⭐ 5.0 · 200+ reviews.",
+    images: [siteConfig.ogImage],
+  },
+};
 
 export default async function Home() {
   const [locations, hotels, google, topRoutes] = await Promise.all([
