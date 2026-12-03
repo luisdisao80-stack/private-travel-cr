@@ -6,7 +6,8 @@ import type { CartItem } from "@/lib/CartContext";
 import { fechaCorta, hoyCR, origenPago, sumarDias } from "@/lib/cierre-semanal";
 import { hora12, sillasTexto, vueloValido } from "@/lib/hoja-servicio";
 import DispatchRow, { type ProviderOption } from "@/components/admin/DispatchRow";
-import { saveDispatchAction, setDispatchEstadoAction } from "./actions";
+import CancelarViajeButton from "@/components/admin/CancelarViajeButton";
+import { cancelBookingAction, removeTramoAction, saveDispatchAction, setDispatchEstadoAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +38,8 @@ type Tramo = {
   cliente: string;
   status: string;
   pago: "Web" | "WeTravel" | "Pendiente";
+  /** Tramos de la reserva completa (todos los días), para el botón de cancelar. */
+  totalTramos: number;
   it: CartItem;
   d: DispatchDb | null;
 };
@@ -79,12 +82,16 @@ export default async function DespachoPage({ searchParams }: { searchParams: Sea
       idx += 1;
       const pago: Tramo["pago"] = origenPago(b);
       tramos.push({
-        key: `${b.order_number}#${idx}`,
+        // Key por item, no por posición en el día: al "Quitar este tramo" el
+        // siguiente hereda la posición, y con la key `orden#idx` React le
+        // dejaba el estado (chofer, nota) de la fila que se fue hasta recargar.
+        key: `${b.order_number}#${it.id || idx}`,
         orden: b.order_number,
         tramo: idx,
         cliente: b.customer_name || "—",
         status: b.status || "",
         pago,
+        totalTramos: (b.items || []).length,
         it,
         d: dmap.get(`${b.order_number}#${idx}`) || null,
       });
@@ -153,6 +160,18 @@ export default async function DespachoPage({ searchParams }: { searchParams: Sea
               </span>
             )}
           </div>
+          {/* Viaje apuntado por error (p. ej. un manual duplicado) o tramo que
+              el cliente canceló: se resuelve aquí sin ir a la ficha. */}
+          <CancelarViajeButton
+            orden={t.orden}
+            cliente={t.cliente}
+            fecha={fecha}
+            tramo={t.tramo}
+            totalTramos={t.totalTramos}
+            resumenTramo={`${hora12(it.pickupTime || "") || "—"} ${it.fromName} → ${it.toName}`}
+            cancelAction={cancelBookingAction}
+            removeTramoAction={removeTramoAction}
+          />
         </td>
         <td className="px-4 py-3 text-xs max-w-[260px]">
           <div className="text-[10px] uppercase tracking-wider text-adm-faint">Recoger en</div>
@@ -390,6 +409,7 @@ export default async function DespachoPage({ searchParams }: { searchParams: Sea
       </div>
       <p className="text-[11px] text-adm-faint mt-3">
         Solo reservas aprobadas o pendientes. Las hojas de servicio nunca muestran el teléfono del cliente ni el precio que pagó.
+        «Cancelar reserva» la deja como cancelada (se revierte desde la ficha, en Change status); nunca avisa al cliente.
       </p>
     </div>
   );
