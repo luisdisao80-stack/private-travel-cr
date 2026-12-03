@@ -7,6 +7,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { sendBookingEmails } from "@/lib/email";
 import { nextBookingOrderNumber } from "@/lib/booking-number";
 import type { CartItem } from "@/lib/CartContext";
+import { hoyCR } from "@/lib/cierre-semanal";
 
 async function requireAdmin() {
   if (!(await isAdminAuthed())) redirect("/admin/login");
@@ -83,6 +84,140 @@ export async function setDispatchEstadoAction(fd: FormData): Promise<ActionResul
     .match({ order_number, fecha, tramo });
   if (error) return { ok: false, error: error.message };
   revalidatePath("/admin/despacho");
+  return { ok: true };
+}
+
+// ---------------- Cancelar / quitar viajes ----------------
+
+/**
+ * Cancela la reserva COMPLETA desde despacho (todos sus tramos, no solo el
+ * del día que se está viendo). Caso típico: un viaje manual apuntado por
+ * error o duplicado (PTCR-2409 el 2-dic-2026 era copia de PTCR-2237).
+ *
+ * No borra la fila: la deja en status "cancelled" con una nota, igual que
+ * "Change status" en la ficha de la reserva. Despacho solo lista approved y
+ * pending, así que desaparece de la pantalla. Sí borra sus filas de
+ * `dispatch`: un viaje cancelado no se despacha ni entra al cierre semanal.
+ *
+ * NUNCA manda correo al cliente ni toca WeTravel / external_sales: si la
+ * reserva venía de una venta vinculada, la venta sigue tal cual.
+ */
+export async function cancelBookingAction(fd: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const order_number = str(fd, "orden");
+  if (!order_number) return { ok: false, error: "Falta el número de reserva" };
+
+  const { data: b, error: readErr } = await supabaseAdmin
+    .from("bookings")
+    .select("status,notes,items")
+    .eq("order_number", order_number)
+    .maybeSingle();
+  if (readErr) return { ok: false, error: readErr.message };
+  if (!b) return { ok: false, error: "No encontré esa reserva" };
+  if (b.status === "cancelled") return { ok: false, error: "Esa reserva ya estaba cancelada" };
+
+  const n = Array.isArray(b.items) ? (b.items as CartItem[]).length : 0;
+  const nota = `CANCELADA ${hoyCR()} desde despacho (${n} tramo${n === 1 ? "" : "s"}, estaba "${b.status}"). Sin correo al cliente.`;
+  const notes = [b.notes, nota].filter(Boolean).join(" | ");
+
+  const { error } = await supabaseAdmin
+    .from("bookings")
+    .update({ status: "cancelled", notes })
+    .eq("order_number", order_number);
+  if (error) return { ok: false, error: error.message };
+
+  // Si esto falla la reserva ya quedó cancelada: no es motivo para mostrar
+  // error, pero queda en el log para limpiarlo a mano.
+  const { error: dErr } = await supabaseAdmin.from("dispatch").delete().eq("order_number", order_number);
+  if (dErr) console.error("[despacho] cancelBooking: no se borraron las filas de dispatch:", dErr);
+
+  revalidatePath("/admin/despacho");
+  revalidatePath("/admin");
+  revalidatePath(`/admin/${order_number}`);
+  return { ok: true };
+}
+
+/**
+ * Quita UN tramo de una reserva que tiene varios (p. ej. el cliente canceló
+ * solo el regreso). Hermana de deleteTripAction en app/admin/(authed)/actions.ts,
+ * pero recibe el tramo como lo identifica despacho: fecha + posición dentro de
+ * ese día (1, 2, ...), que NO es el índice en `items`. Recalcula total_usd,
+ * borra la fila de dispatch del tramo y corre un lugar las filas de los tramos
+ * siguientes del mismo día para que sigan apuntando al tramo correcto.
+ *
+ * Se niega a quitar el último tramo: para eso está cancelBookingAction.
+ * Tampoco manda correo: Diego avisa al cliente con "Notify customer of changes"
+ * desde la ficha si hace falta.
+ */
+export async function removeTramoAction(fd: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const order_number = str(fd, "orden");
+  const fecha = str(fd, "fecha");
+  const tramo = Math.max(1, parseInt(str(fd, "tramo") || "1", 10) || 1);
+  if (!order_number || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+    return { ok: false, error: "Faltan datos del tramo" };
+  }
+
+  const { data: b, error: readErr } = await supabaseAdmin
+    .from("bookings")
+    .select("items,notes")
+    .eq("order_number", order_number)
+    .maybeSingle();
+  if (readErr) return { ok: false, error: readErr.message };
+  if (!b) return { ok: false, error: "No encontré esa reserva" };
+
+  const items = (Array.isArray(b.items) ? b.items : []) as CartItem[];
+  if (items.length <= 1) {
+    return { ok: false, error: "Es el único tramo de la reserva: usá «Cancelar reserva»" };
+  }
+  // Mismo recorrido que hace la página: el tramo N del día es el N-ésimo item
+  // con esa fecha, en el orden en que están guardados.
+  let vistos = 0;
+  let idx = -1;
+  for (let i = 0; i < items.length; i++) {
+    if (items[i].date !== fecha) continue;
+    vistos += 1;
+    if (vistos === tramo) {
+      idx = i;
+      break;
+    }
+  }
+  if (idx < 0) return { ok: false, error: "No encontré ese tramo en la reserva (¿se editó hace un momento?)" };
+
+  const quitado = items[idx];
+  const remaining = items.filter((_, i) => i !== idx);
+  const total_usd = Math.round(remaining.reduce((s, it) => s + (Number(it.totalPrice) || 0), 0) * 100) / 100;
+  const nota =
+    `Tramo quitado desde despacho el ${hoyCR()}: ${quitado.date} ${quitado.pickupTime || ""} ` +
+    `${quitado.pickupPlace || quitado.fromName} → ${quitado.dropoffPlace || quitado.toName} ` +
+    `($${Number(quitado.totalPrice) || 0}). Total pasa a $${total_usd}. Sin correo al cliente.`;
+  const notes = [b.notes, nota].filter(Boolean).join(" | ");
+
+  const { error } = await supabaseAdmin
+    .from("bookings")
+    .update({ items: remaining, total_usd, notes })
+    .eq("order_number", order_number);
+  if (error) return { ok: false, error: error.message };
+
+  // Filas de dispatch de ese día: borrar la del tramo y correr las siguientes.
+  const { data: rows } = await supabaseAdmin
+    .from("dispatch")
+    .select("tramo")
+    .match({ order_number, fecha })
+    .gte("tramo", tramo)
+    .order("tramo");
+  await supabaseAdmin.from("dispatch").delete().match({ order_number, fecha, tramo });
+  for (const r of rows || []) {
+    if (r.tramo <= tramo) continue;
+    await supabaseAdmin
+      .from("dispatch")
+      .update({ tramo: r.tramo - 1 })
+      .match({ order_number, fecha, tramo: r.tramo });
+  }
+
+  revalidatePath("/admin/despacho");
+  revalidatePath("/admin");
+  revalidatePath(`/admin/${order_number}`);
   return { ok: true };
 }
 
