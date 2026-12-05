@@ -69,6 +69,9 @@ export function DatePicker({
         <DayPicker
           mode="single"
           selected={selected}
+          // Reopen on the month of the chosen date (e.g. January 2027)
+          // instead of jumping back to the current month.
+          defaultMonth={selected}
           onSelect={(date) => {
             if (!date) return;
             const iso = format(date, "yyyy-MM-dd");
@@ -88,6 +91,13 @@ export function DatePicker({
           captionLayout="dropdown"
           startMonth={startMonth}
           endMonth={endMonth}
+          // Prev/next month arrows on either side of the dropdowns. In
+          // December the month dropdown greys out Jan–Nov until the year
+          // is switched to the next one, and many visitors never find
+          // that step ("the app doesn't give me the option for January").
+          // "around" renders the two buttons as siblings of the caption
+          // (no overlap with the dropdowns, unlike the default nav).
+          navLayout="around"
           // Explicit chevron icons for the prev/next month nav. Without
           // this, react-day-picker v9 renders un-styled default arrows
           // that disappear against the dark popover background.
@@ -101,13 +111,14 @@ export function DatePicker({
           }}
           classNames={{
             months: "flex flex-col gap-4",
-            month: "space-y-3",
-            month_caption: "flex justify-center items-center h-9",
-            // Dropdowns are now the only navigation. The text label and
-            // the chevron buttons become redundant and overlap visually
-            // (the v9 default renders both). Hide the text label and the
-            // nav. caption_label stays as sr-only so screen readers
-            // still announce 'July 2027' even though it's not visible.
+            // 3-column grid: header row = [prev] [month ▾ year ▾] [next],
+            // and the day grid spans all three columns below. A grid (not
+            // flex-wrap) keeps the popover as narrow as the day grid.
+            month: "grid grid-cols-[auto_1fr_auto] items-center gap-y-3",
+            month_caption: "min-w-0 flex justify-center items-center h-9",
+            // The dropdowns already say the month and year; the text
+            // label stays sr-only so screen readers still announce
+            // 'July 2027' without showing it twice.
             caption_label: "sr-only",
             dropdowns: "flex items-center justify-center gap-2",
             dropdown_root: "relative",
@@ -115,10 +126,11 @@ export function DatePicker({
               "h-8 px-2 pr-7 rounded-md bg-orange-50 border border-slate-200 text-orange-600 text-sm font-semibold appearance-none cursor-pointer hover:bg-orange-50 focus:outline-none focus:border-orange-600",
             months_dropdown: "",
             years_dropdown: "",
-            nav: "hidden",
-            button_previous: "hidden",
-            button_next: "hidden",
-            month_grid: "w-full border-collapse",
+            button_previous:
+              "h-8 w-8 shrink-0 inline-flex items-center justify-center rounded-md text-orange-600 hover:bg-orange-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50 aria-disabled:opacity-30 aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent",
+            button_next:
+              "h-8 w-8 shrink-0 inline-flex items-center justify-center rounded-md text-orange-600 hover:bg-orange-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50 aria-disabled:opacity-30 aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent",
+            month_grid: "col-span-3 w-full border-collapse",
             weekdays: "flex",
             weekday:
               "w-9 h-9 text-[0.7rem] font-medium text-slate-500 uppercase flex items-center justify-center",
