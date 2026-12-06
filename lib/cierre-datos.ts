@@ -9,6 +9,7 @@ import {
   type DispatchRow,
   type ResumenProveedor,
   type ViajeCierre,
+  ventasPlanta,
 } from "@/lib/cierre-semanal";
 
 /** Una fila de cierre_pagos: el monto congelado al momento de cerrar. */
@@ -141,6 +142,12 @@ export async function cargarMes(mes: string): Promise<MesProveedor[]> {
  */
 export function cierreAPagar(s: SemanaCierre): Cierre {
   if (!s.cerrado) return s.cierre;
+  // Las ventas (lo que pagó el cliente) no se congelan en cierre_pagos: no
+  // son un pago, son una medida de cuánto produce cada chofer de planta. Se
+  // toman siempre del cierre actual, con la misma llave que usa el Excel.
+  const ventasActuales = new Map(
+    s.cierre.porProveedor.map((r) => [String(r.providerId ?? r.proveedor), r.ventasUsd])
+  );
   const porProveedor: ResumenProveedor[] = s.guardado
     .map((p) => ({
       providerId: p.provider_id,
@@ -153,6 +160,7 @@ export function cierreAPagar(s: SemanaCierre): Cierre {
       totalUsd: Math.round((p.monto_usd + p.iva_usd) * 100) / 100,
       viajesConFactura: p.viajes_con_factura,
       viajesSinFactura: p.viajes_sin_factura,
+      ventasUsd: ventasActuales.get(String(p.provider_id ?? p.proveedor)) ?? 0,
     }))
     .sort((a, z) => z.montoUsd - a.montoUsd || a.proveedor.localeCompare(z.proveedor));
 
@@ -163,6 +171,7 @@ export function cierreAPagar(s: SemanaCierre): Cierre {
     totalIvaUsd: porProveedor.reduce((t, r) => t + r.ivaUsd, 0),
     totalAPagarUsd: porProveedor.reduce((t, r) => t + r.totalUsd, 0),
     totalViajes: porProveedor.reduce((t, r) => t + r.viajes, 0),
+    totalVentasPlantaUsd: ventasPlanta(porProveedor),
   };
 }
 
