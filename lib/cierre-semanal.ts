@@ -170,6 +170,13 @@ export type ViajeCierre = {
   origen: OrigenPago;
   factura: boolean;
   nota: string;
+  /**
+   * Lo que el cliente pagó por este tramo (`totalPrice` del item de la
+   * reserva). Es la VENTA, no lo que se le paga al chofer. Sirve para medir
+   * cuánto produce un chofer de planta, al que no se le paga neto por viaje.
+   * 0 si el tramo no se encontró en la reserva.
+   */
+  ventaUsd: number;
 };
 
 export type ResumenProveedor = {
@@ -187,6 +194,13 @@ export type ResumenProveedor = {
   totalUsd: number;
   viajesConFactura: number;
   viajesSinFactura: number;
+  /**
+   * Suma de lo que pagaron los clientes por los viajes de este proveedor
+   * (venta al cliente, no neto). Se muestra para los choferes de planta,
+   * para ver cuánto genera cada uno; se calcula para todos por si hace falta.
+   * Siempre es el valor actual de las reservas, no se congela al cerrar.
+   */
+  ventasUsd: number;
 };
 
 export type Cierre = {
@@ -201,6 +215,8 @@ export type Cierre = {
   /** Netos + IVA: el total que sale de la cuenta. */
   totalAPagarUsd: number;
   totalViajes: number;
+  /** Ventas (lo que pagó el cliente) de los viajes hechos por choferes de planta. */
+  totalVentasPlantaUsd: number;
   /**
    * Tramos despachados de la semana que quedaron FUERA porque el cliente
    * todavia no ha pagado la reserva. No se le paga al proveedor un viaje que
@@ -213,6 +229,16 @@ function neto(v: DispatchRow["neto_usd"]): number | null {
   if (v === null || v === undefined || v === "") return null;
   const n = Number(v);
   return Number.isFinite(n) ? n : null;
+}
+
+/** Lo que pagó el cliente por un tramo; 0 si no hay item o no trae precio. */
+function venta(it: CartItem | undefined): number {
+  const n = Number(it?.totalPrice);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+function centavos(n: number): number {
+  return Math.round(n * 100) / 100;
 }
 
 /**
@@ -262,6 +288,7 @@ export function armarCierre(
       origen,
       factura: requiereFactura(origen),
       nota: d.nota || "",
+      ventaUsd: venta(it),
     });
   }
 
@@ -289,6 +316,7 @@ export function armarCierre(
         totalUsd: 0,
         viajesConFactura: 0,
         viajesSinFactura: 0,
+        ventasUsd: 0,
       };
     r.viajes += 1;
     r.montoUsd += v.netoUsd ?? 0;
@@ -297,6 +325,7 @@ export function armarCierre(
     r.totalUsd = Math.round((r.montoUsd + r.ivaUsd) * 100) / 100;
     if (v.factura) r.viajesConFactura += 1;
     else r.viajesSinFactura += 1;
+    r.ventasUsd = centavos(r.ventasUsd + v.ventaUsd);
     acum.set(k, r);
   }
 
@@ -313,6 +342,12 @@ export function armarCierre(
     totalIvaUsd: porProveedor.reduce((s, r) => s + r.ivaUsd, 0),
     totalAPagarUsd: porProveedor.reduce((s, r) => s + r.totalUsd, 0),
     totalViajes: viajes.length,
+    totalVentasPlantaUsd: ventasPlanta(porProveedor),
     excluidosPendientes: excluidos,
   };
+}
+
+/** Suma de las ventas de los choferes de planta, a centavos. */
+export function ventasPlanta(porProveedor: ResumenProveedor[]): number {
+  return centavos(porProveedor.filter((r) => r.esPlanta).reduce((s, r) => s + r.ventasUsd, 0));
 }

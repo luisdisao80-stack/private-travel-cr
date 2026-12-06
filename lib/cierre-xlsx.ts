@@ -90,7 +90,7 @@ export async function construirCierreXlsx(
       r.esPlanta ? null : r.totalUsd,
       pagados[clave(r)] ? "SI" : "",
       r.esPlanta
-        ? "De planta: no se le paga por servicio"
+        ? `De planta: no se le paga por servicio. Ventas de sus viajes: $${r.ventasUsd.toFixed(2)}`
         : r.cobraIva
           ? "Factura electronica: +13% IVA en los viajes de la web"
           : "",
