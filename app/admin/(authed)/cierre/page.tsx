@@ -325,6 +325,7 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
             <h2 className="text-sm font-bold">Acumulado de {rotuloMes(lunes)}</h2>
             <p className="text-xs text-adm-muted mt-0.5">
               Suma de las semanas ya cerradas. Cada semana cuenta entera en el mes de su lunes.
+              La columna <b>Ventas</b> es lo que pagaron los clientes por los viajes de cada chofer de planta en esas semanas.
             </p>
           </div>
           <div className="overflow-x-auto">
@@ -337,13 +338,19 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
                   <th className="px-4 py-2 text-right font-semibold">Neto del mes</th>
                   <th className="px-4 py-2 text-right font-semibold">IVA 13%</th>
                   <th className="px-4 py-2 text-right font-semibold">Total del mes</th>
+                  <th className="px-4 py-2 text-right font-semibold" title="Lo que pagaron los clientes por los viajes de los choferes de planta">
+                    Ventas
+                  </th>
                   <th className="px-4 py-2 text-right font-semibold">Semanas</th>
                 </tr>
               </thead>
               <tbody>
                 {mes.map((r) => (
                   <tr key={String(r.provider_id ?? r.proveedor)} className="border-t border-adm-border">
-                    <td className="px-4 py-2.5 font-medium">{r.proveedor}</td>
+                    <td className="px-4 py-2.5">
+                      <div className="font-medium">{r.proveedor}</div>
+                      {r.es_planta && <div className="text-[11px] text-adm-faint">De planta</div>}
+                    </td>
                     <td className="px-4 py-2.5 text-right font-mono">{r.viajes}</td>
                     <td className="px-4 py-2.5 text-right font-mono text-adm-info">
                       {r.viajes_con_factura || "—"}
@@ -352,7 +359,16 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
                     <td className="px-4 py-2.5 text-right font-mono text-adm-info">
                       {r.iva_usd > 0 ? usd(r.iva_usd) : <span className="text-adm-faint">—</span>}
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono font-bold">{usd(r.monto_usd + r.iva_usd)}</td>
+                    <td className="px-4 py-2.5 text-right font-mono font-bold">
+                      {r.es_planta ? <span className="text-adm-faint">—</span> : usd(r.monto_usd + r.iva_usd)}
+                    </td>
+                    <td className="px-4 py-2.5 text-right font-mono">
+                      {r.es_planta ? (
+                        <span className="font-bold text-adm-ok">{usd(r.ventas_usd)}</span>
+                      ) : (
+                        <span className="text-adm-faint">—</span>
+                      )}
+                    </td>
                     <td className="px-4 py-2.5 text-right text-xs">
                       <span className="text-adm-ok font-bold">{r.semanas_pagadas} pagada(s)</span>
                       {r.semanas_pendientes > 0 && (
@@ -378,6 +394,11 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
                   </td>
                   <td className="px-4 py-3 text-right font-mono text-adm-accent">
                     {usd(mes.reduce((t, r) => t + r.monto_usd + r.iva_usd, 0))}
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono text-adm-ok">
+                    {mes.some((r) => r.es_planta)
+                      ? usd(mes.reduce((t, r) => t + r.ventas_usd, 0))
+                      : "—"}
                   </td>
                   <td className="px-4 py-3" />
                 </tr>

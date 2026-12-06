@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import {
   armarCierre,
   domingoDeLaSemana,
+  lunesDeLaSemana,
   type BookingRow,
   type Cierre,
   type DispatchRow,
@@ -122,17 +123,101 @@ export type MesProveedor = {
   viajes_sin_factura: number;
   semanas_pagadas: number;
   semanas_pendientes: number;
+  /** Chofer de planta: no se le paga neto; interesa cuánto vendió. */
+  es_planta: boolean;
+  /** Ventas (lo que pagó el cliente) de sus viajes en las semanas cerradas del mes. */
+  ventas_usd: number;
 };
 
 export async function cargarMes(mes: string): Promise<MesProveedor[]> {
-  const { data } = await supabaseAdmin
-    .from("cierre_mensual")
-    .select("proveedor,provider_id,viajes,monto_usd,iva_usd,viajes_con_factura,viajes_sin_factura,semanas_pagadas,semanas_pendientes")
-    .eq("mes", mes);
+  const [{ data }, ventas] = await Promise.all([
+    supabaseAdmin
+      .from("cierre_mensual")
+      .select("proveedor,provider_id,viajes,monto_usd,iva_usd,viajes_con_factura,viajes_sin_factura,semanas_pagadas,semanas_pendientes")
+      .eq("mes", mes),
+    cargarVentasPlantaMes(mes),
+  ]);
 
   return (data || [])
-    .map((r) => ({ ...r, monto_usd: num(r.monto_usd), iva_usd: num(r.iva_usd) }))
+    .map((r) => {
+      const planta = ventas.get(String(r.provider_id ?? r.proveedor));
+      return {
+        ...r,
+        monto_usd: num(r.monto_usd),
+        iva_usd: num(r.iva_usd),
+        es_planta: Boolean(planta),
+        ventas_usd: planta?.ventasUsd ?? 0,
+      };
+    })
     .sort((a, z) => z.monto_usd - a.monto_usd || a.proveedor.localeCompare(z.proveedor));
+}
+
+/** Ventas de un chofer de planta en las semanas cerradas de un mes. */
+export type VentasPlantaMes = { proveedor: string; viajes: number; ventasUsd: number };
+
+/** Primer día del mes siguiente a "YYYY-MM". */
+function mesSiguiente(mes: string): string {
+  const [y, m] = mes.split("-").map(Number);
+  return new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
+}
+
+/**
+ * Lo que vendieron los choferes de planta en las semanas YA CERRADAS del
+ * mes, por proveedor (misma llave que `cierre_mensual`). Igual que en la
+ * semana, las ventas no se congelan en `cierre_pagos`: se leen de dispatch y
+ * bookings tal como están ahora, solo para los tramos de las semanas
+ * cerradas cuyo lunes cae en el mes. Así no hace falta columna nueva y las
+ * semanas cerradas antes de este cambio también suman.
+ */
+export async function cargarVentasPlantaMes(mes: string): Promise<Map<string, VentasPlantaMes>> {
+  const porProveedor = new Map<string, VentasPlantaMes>();
+
+  const { data: cerradas } = await supabaseAdmin
+    .from("cierres")
+    .select("semana_lunes")
+    .gte("semana_lunes", `${mes}-01`)
+    .lt("semana_lunes", mesSiguiente(mes))
+    .order("semana_lunes");
+  const lunesCerrados = new Set((cerradas || []).map((c) => c.semana_lunes as string));
+  if (!lunesCerrados.size) return porProveedor;
+
+  const lunes = [...lunesCerrados];
+  const desde = lunes[0];
+  const hasta = domingoDeLaSemana(lunes[lunes.length - 1]);
+
+  // Solo tramos de choferes de planta (join interno con providers). Un mes
+  // son a lo sumo ~5 semanas de despacho de planta: lejos del límite de 1000.
+  const { data } = await supabaseAdmin
+    .from("dispatch")
+    .select("order_number,fecha,tramo,provider_id,neto_usd,nota,provider:providers!inner(nombre,es_planta,factura)")
+    .eq("provider.es_planta", true)
+    .gte("fecha", desde)
+    .lte("fecha", hasta);
+  // Una semana sin cerrar en medio del mes no cuenta todavía.
+  const dispatch = ((data || []) as unknown as DispatchRow[]).filter((d) =>
+    lunesCerrados.has(lunesDeLaSemana(d.fecha))
+  );
+  if (!dispatch.length) return porProveedor;
+
+  const ordenes = [...new Set(dispatch.map((d) => d.order_number))];
+  const bookings: BookingRow[] = [];
+  for (let i = 0; i < ordenes.length; i += 100) {
+    const { data: b } = await supabaseAdmin
+      .from("bookings")
+      .select("order_number,customer_name,status,items,tilopay_id,tilopay_response")
+      .in("order_number", ordenes.slice(i, i + 100));
+    bookings.push(...((b || []) as unknown as BookingRow[]));
+  }
+
+  for (const r of armarCierre(desde, dispatch, bookings).porProveedor) {
+    if (!r.esPlanta) continue;
+    porProveedor.set(String(r.providerId ?? r.proveedor), {
+      proveedor: r.proveedor,
+      viajes: r.viajes,
+      ventasUsd: r.ventasUsd,
+    });
+  }
+  return porProveedor;
 }
 
 /**
