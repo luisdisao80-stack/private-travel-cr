@@ -13,6 +13,7 @@ import { siteConfig } from "@/lib/site-config";
 import { generatePaymentToken } from "@/lib/payment-token";
 import { nextBookingOrderNumber } from "@/lib/booking-number";
 import type { CartItem } from "@/lib/CartContext";
+import { errorFechaPago, mediodiaCR, PAGOS_FECHADOS_A_MANO } from "@/lib/fecha-pago";
 
 export async function logoutAction(): Promise<void> {
   await clearAdminSession();
@@ -144,6 +145,58 @@ function isValidDate(s: string): boolean {
 }
 function isValidTime(s: string): boolean {
   return /^\d{2}:\d{2}$/.test(s);
+}
+
+/**
+ * Corrige la fecha REAL de pago de una reserva pagada por WeTravel (o del
+ * sistema viejo). Guarda `consulted_at` = ese día a las 12:00 de Costa Rica
+ * (convención de lib/fecha-pago.ts) para que Analytics cuente la venta en el
+ * mes en que entró la plata y no en el día en que Diego la marcó pagada.
+ *
+ * NO toca reservas pagadas por web: ahí `consulted_at` lo puso el callback
+ * de Tilopay en el momento exacto del pago y ya es la fecha real.
+ */
+export async function updatePaidAtAction(formData: FormData): Promise<void> {
+  if (!(await isAdminAuthed())) {
+    redirect("/admin/login");
+  }
+
+  const orderNumber = String(formData.get("orderNumber") ?? "").trim();
+  const paidAt = String(formData.get("paidAt") ?? "").trim();
+  if (!orderNumber) return;
+  if (errorFechaPago(paidAt)) {
+    redirect(`/admin/${orderNumber}?error=paid-at`);
+  }
+
+  const { data: row, error: readErr } = await supabaseAdmin
+    .from("bookings")
+    .select("status, tilopay_response")
+    .eq("order_number", orderNumber)
+    .maybeSingle();
+  if (readErr || !row) {
+    console.error("[admin] updatePaidAt read failed:", readErr);
+    return;
+  }
+  const fechadoAMano = (PAGOS_FECHADOS_A_MANO as readonly string[]).includes(
+    String(row.tilopay_response ?? ""),
+  );
+  if (row.status !== "approved" || !fechadoAMano) {
+    redirect(`/admin/${orderNumber}?error=paid-at`);
+  }
+
+  const { error: writeErr } = await supabaseAdmin
+    .from("bookings")
+    .update({ consulted_at: mediodiaCR(paidAt) })
+    .eq("order_number", orderNumber);
+  if (writeErr) {
+    console.error("[admin] updatePaidAt write failed:", writeErr);
+    return;
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/analytics");
+  revalidatePath(`/admin/${orderNumber}`);
+  redirect(`/admin/${orderNumber}?saved=paid-at`);
 }
 
 /**

@@ -8,6 +8,7 @@ import { sendBookingEmails } from "@/lib/email";
 import { nextBookingOrderNumber } from "@/lib/booking-number";
 import type { CartItem } from "@/lib/CartContext";
 import { hoyCR } from "@/lib/cierre-semanal";
+import { errorFechaPago, mediodiaCR } from "@/lib/fecha-pago";
 
 async function requireAdmin() {
   if (!(await isAdminAuthed())) redirect("/admin/login");
@@ -389,8 +390,13 @@ export async function createManualBookingAction(fd: FormData): Promise<ManualRes
   const notas = str(fd, "notes");
   const externalSaleId = str(fd, "externalSaleId");
   const enviarCorreo = fd.get("sendEmail") === "on";
+  // Día REAL en que el cliente pagó en WeTravel (no el de hoy): es lo que
+  // Analytics usa para contar la venta en su mes. Ver lib/fecha-pago.ts.
+  const fechaPago = str(fd, "paidAt") || hoyCR();
 
   if (!customerName) return { ok: false, error: "Falta el nombre del cliente" };
+  const errFechaPago = errorFechaPago(fechaPago);
+  if (errFechaPago) return { ok: false, error: errFechaPago };
   if (customerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
     return { ok: false, error: "El correo no parece válido" };
   }
@@ -458,7 +464,7 @@ export async function createManualBookingAction(fd: FormData): Promise<ManualRes
 
   const firstFlight = tramos.find((t) => t.flightNumber)?.flightNumber ?? null;
   const notaSistema =
-    `Venta por WhatsApp pagada por WeTravel (viaje manual, anotado en el admin el ${hoy}).` +
+    `Venta por WhatsApp pagada por WeTravel el ${fechaPago} (viaje manual, anotado en el admin el ${hoy}).` +
     (externalSaleId ? " Reemplaza una anotación de WeTravel sales (vinculada, no se suma dos veces)." : "");
   const notes = [notas, notaSistema].filter(Boolean).join("\n\n");
 
@@ -479,7 +485,7 @@ export async function createManualBookingAction(fd: FormData): Promise<ManualRes
     kind: "shuttle",
     created_by_admin: true,
     tilopay_response: "paid_via_wetravel",
-    consulted_at: new Date().toISOString(),
+    consulted_at: mediodiaCR(fechaPago),
   });
   if (insertErr) {
     console.error("[admin] createManualBooking insert failed:", insertErr);

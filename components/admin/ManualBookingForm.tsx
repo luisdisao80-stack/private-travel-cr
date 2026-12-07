@@ -96,13 +96,15 @@ function fechaCortaEs(iso: string): string {
 
 type Props = {
   fechaInicial: string;
+  /** Hoy en Costa Rica (YYYY-MM-DD): valor inicial y tope de "Fecha de pago". */
+  hoy: string;
   ventas: VentaExterna[];
   /** false = la columna booking_order no existe todavía; no se puede vincular. */
   puedeVincular: boolean;
   action: (fd: FormData) => Promise<ManualResult>;
 };
 
-export default function ManualBookingForm({ fechaInicial, ventas, puedeVincular, action }: Props) {
+export default function ManualBookingForm({ fechaInicial, hoy, ventas, puedeVincular, action }: Props) {
   const router = useRouter();
   const [tramos, setTramos] = useState<Tramo[]>([tramoVacio(fechaInicial)]);
   const [nombre, setNombre] = useState("");
@@ -388,8 +390,17 @@ export default function ManualBookingForm({ fechaInicial, ventas, puedeVincular,
         )}
       </section>
 
-      {/* NOTAS + CORREO */}
+      {/* FECHA DE PAGO + NOTAS + CORREO */}
       <section className="bg-adm-surface border border-adm-border rounded-xl p-5 space-y-4">
+        <div className="sm:max-w-xs">
+          <label className={label}>
+            Fecha de pago <span className="text-adm-accent">*</span>
+          </label>
+          <input name="paidAt" type="date" required defaultValue={hoy} max={hoy} className={input} />
+          <p className="text-[10px] text-adm-faint mt-1">
+            La fecha en que el cliente pagó, no la de hoy. Así el dashboard cuenta la venta en el mes correcto.
+          </p>
+        </div>
         <div>
           <label className={label}>Notas internas (salen en la reserva y en el Excel del día)</label>
           <textarea name="notes" rows={3} placeholder="Lo que haga falta saber: sillas, equipaje, quién paga el bote…" className={`${input} resize-y`} />

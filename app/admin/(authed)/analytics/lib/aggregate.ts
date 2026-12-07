@@ -369,8 +369,9 @@ export function aggregate(
     // Bucket revenue by PAYMENT date, not booking-creation date. A booking can
     // be created one day (created_at) and paid another — e.g. an admin
     // payment-link quote the customer pays two days later. The Tilopay callback
-    // stamps `consulted_at` at the exact moment the payment is approved and is
-    // the ONLY writer of that column, so it's the true "money-in" timestamp.
+    // stamps `consulted_at` at the exact moment the payment is approved. For
+    // WeTravel / manual sales the admin sets it to the REAL payment day at
+    // 12:00 CR (lib/fecha-pago.ts), so it's the true "money-in" timestamp.
     // Fall back to created_at for the rare approved row that never went through
     // the callback (a status flipped to "approved" manually for an offline
     // payment). We deliberately do NOT use updated_at: it moves on any later

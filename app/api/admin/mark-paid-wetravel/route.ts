@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { sendBookingEmails } from "@/lib/email";
 import type { CartItem } from "@/lib/CartContext";
+import { errorFechaPago, mediodiaCR } from "@/lib/fecha-pago";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,7 +19,13 @@ export const dynamic = "force-dynamic";
  *
  * Uso:
  *   POST /api/admin/mark-paid-wetravel
- *   Body JSON: { "secret": "<ADMIN_SECRET>", "orderNumber": "PTCR-XXXX" }
+ *   Body JSON: { "secret": "<ADMIN_SECRET>", "orderNumber": "PTCR-XXXX",
+ *               "paidAt": "YYYY-MM-DD" }   ← opcional
+ *
+ * `paidAt` es el día REAL en que el cliente pagó en WeTravel. Si viene,
+ * `consulted_at` queda ese día a las 12:00 de Costa Rica (ver
+ * lib/fecha-pago.ts) para que Analytics cuente la venta en el mes correcto
+ * aunque Diego la marque semanas después; si no viene, queda "ahora".
  *
  * Idempotente: el update usa .neq(status, approved) como "claim" atómico
  * (mismo patrón que /api/payment/callback) — llamarlo dos veces no
@@ -40,9 +47,9 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: { secret?: string; orderNumber?: string };
+  let body: { secret?: string; orderNumber?: string; paidAt?: string };
   try {
-    body = (await req.json()) as { secret?: string; orderNumber?: string };
+    body = (await req.json()) as typeof body;
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
@@ -56,14 +63,22 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Missing orderNumber" }, { status: 400 });
   }
 
+  // Fecha real del pago (opcional). Sin ella, el pago se fecha ahora.
+  const paidAtRaw = String(body.paidAt ?? "").trim();
+  if (paidAtRaw) {
+    const err = errorFechaPago(paidAtRaw);
+    if (err) return NextResponse.json({ error: err }, { status: 400 });
+  }
+  const paidAtIso = paidAtRaw ? mediodiaCR(paidAtRaw) : new Date().toISOString();
+
   // Claim atómico: solo la PRIMERA llamada encuentra la fila sin aprobar.
-  const paidNote = ` | PAGADO via WeTravel ${new Date().toISOString().slice(0, 10)}`;
+  const paidNote = ` | PAGADO via WeTravel ${paidAtIso.slice(0, 10)}`;
   const { data: claimed, error: updErr } = await supabaseAdmin
     .from("bookings")
     .update({
       status: "approved",
       tilopay_response: "paid_via_wetravel",
-      consulted_at: new Date().toISOString(),
+      consulted_at: paidAtIso,
     })
     .eq("order_number", orderNumber)
     .neq("status", "approved")
