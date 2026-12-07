@@ -4,7 +4,7 @@
 //
 // La regla de la factura es del negocio, no del sistema: un viaje que entró
 // por la web se le paga al proveedor contra factura; uno que entró por
-// WeTravel se le paga sin factura.
+// WeTravel o por una agencia se le paga sin factura.
 //
 // Solo entran los viajes de reservas YA PAGADAS por el cliente. Si la reserva
 // sigue pendiente, el tramo no se lista ni suma: no se le paga al proveedor un
@@ -74,7 +74,7 @@ export function rotuloMes(iso: string): string {
 
 // ------------------------------------------------------- origen del pago
 
-export type OrigenPago = "Web" | "WeTravel" | "Pendiente";
+export type OrigenPago = "Web" | "WeTravel" | "Agencia" | "Pendiente";
 
 export type BookingOrigen = {
   status: string | null;
@@ -86,11 +86,14 @@ export type BookingOrigen = {
  * De dónde salió el pago de la reserva. Es la misma regla que ya aplica
  * /admin/despacho; vive aquí para que el despacho y el cierre no se puedan
  * contradecir. Una reserva aprobada sin tilopay_id se cobró fuera del sitio,
- * o sea WeTravel.
+ * o sea WeTravel. "Agencia" = vendida por una agencia (Find My Costa Rica,
+ * etc.), pagada o no todavía: se despacha y se le paga al proveedor sin
+ * factura, igual que WeTravel.
  */
 export function origenPago(b: BookingOrigen): OrigenPago {
   if (b.status !== "approved") return "Pendiente";
   if (b.tilopay_response === "paid_via_wetravel") return "WeTravel";
+  if (b.tilopay_response === "agency_unpaid" || b.tilopay_response === "paid_agency") return "Agencia";
   return b.tilopay_id ? "Web" : "WeTravel";
 }
 

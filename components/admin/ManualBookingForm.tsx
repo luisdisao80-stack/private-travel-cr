@@ -111,6 +111,7 @@ export default function ManualBookingForm({ fechaInicial, hoy, ventas, puedeVinc
   const [correo, setCorreo] = useState("");
   const [ventaId, setVentaId] = useState("");
   const [enviarCorreo, setEnviarCorreo] = useState(false);
+  const [agenciaSinPagar, setAgenciaSinPagar] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -394,13 +395,37 @@ export default function ManualBookingForm({ fechaInicial, hoy, ventas, puedeVinc
       <section className="bg-adm-surface border border-adm-border rounded-xl p-5 space-y-4">
         <div className="sm:max-w-xs">
           <label className={label}>
-            Fecha de pago <span className="text-adm-accent">*</span>
+            Fecha de pago {!agenciaSinPagar && <span className="text-adm-accent">*</span>}
           </label>
-          <input name="paidAt" type="date" required defaultValue={hoy} max={hoy} className={input} />
+          <input
+            name="paidAt"
+            type="date"
+            required={!agenciaSinPagar}
+            disabled={agenciaSinPagar}
+            defaultValue={hoy}
+            max={hoy}
+            className={`${input} disabled:opacity-50`}
+          />
           <p className="text-[10px] text-adm-faint mt-1">
             La fecha en que el cliente pagó, no la de hoy. Así el dashboard cuenta la venta en el mes correcto.
           </p>
         </div>
+        <label className="inline-flex items-start gap-2 text-sm text-adm-text-2">
+          <input
+            type="checkbox"
+            name="agencyUnpaid"
+            checked={agenciaSinPagar}
+            onChange={(e) => setAgenciaSinPagar(e.target.checked)}
+            className="mt-0.5 accent-[var(--adm-accent)]"
+          />
+          <span>
+            Venta de agencia, aún sin pagar (Find My Costa Rica, etc.)
+            <span className="block text-[11px] text-adm-faint">
+              Se despacha como cualquier reserva, pero no cuenta como ingreso hasta que la agencia pague y la
+              marqués pagada en la reserva.
+            </span>
+          </span>
+        </label>
         <div>
           <label className={label}>Notas internas (salen en la reserva y en el Excel del día)</label>
           <textarea name="notes" rows={3} placeholder="Lo que haga falta saber: sillas, equipaje, quién paga el bote…" className={`${input} resize-y`} />

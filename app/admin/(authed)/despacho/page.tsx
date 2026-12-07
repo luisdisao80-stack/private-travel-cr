@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Users, Plane, Baby, Star, CalendarDays, Plus, Check, AlertTriangle } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import type { CartItem } from "@/lib/CartContext";
-import { fechaCorta, hoyCR, origenPago, sumarDias } from "@/lib/cierre-semanal";
+import { fechaCorta, hoyCR, origenPago, sumarDias, type OrigenPago } from "@/lib/cierre-semanal";
 import { hora12, sillasTexto, vueloValido } from "@/lib/hoja-servicio";
 import DispatchRow, { type ProviderOption } from "@/components/admin/DispatchRow";
 import CancelarViajeButton from "@/components/admin/CancelarViajeButton";
@@ -37,7 +37,7 @@ type Tramo = {
   tramo: number;
   cliente: string;
   status: string;
-  pago: "Web" | "WeTravel" | "Pendiente";
+  pago: OrigenPago;
   /** Tramos de la reserva completa (todos los días), para el botón de cancelar. */
   totalTramos: number;
   it: CartItem;
@@ -191,7 +191,9 @@ export default async function DespachoPage({ searchParams }: { searchParams: Sea
                 ? "bg-adm-danger/10 text-adm-danger border-adm-danger/30"
                 : t.pago === "Web"
                   ? "bg-adm-info/15 text-adm-info border-adm-info/40"
-                  : "bg-adm-ok/15 text-adm-ok border-adm-ok/40"
+                  : t.pago === "Agencia"
+                    ? "bg-adm-accent/15 text-adm-accent border-adm-accent/40"
+                    : "bg-adm-ok/15 text-adm-ok border-adm-ok/40"
             }`}
           >
             {t.pago}

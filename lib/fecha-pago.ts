@@ -12,7 +12,15 @@ import { hoyCR } from "@/lib/cierre-semanal";
 export const FECHA_PAGO_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Reservas cuya fecha de pago la pone el admin, no el callback de Tilopay. */
-export const PAGOS_FECHADOS_A_MANO = ["paid_via_wetravel", "paid_old_system"] as const;
+export const PAGOS_FECHADOS_A_MANO = ["paid_via_wetravel", "paid_old_system", "paid_agency"] as const;
+
+/**
+ * Venta de agencia (Find My Costa Rica, etc.) que la agencia paga después:
+ * la reserva está aprobada y se despacha, pero NO es ingreso. Va con
+ * `consulted_at = null`; al cobrar pasa a "paid_agency" con la fecha real.
+ */
+export const AGENCIA_SIN_PAGAR = "agency_unpaid";
+export const PAGADO_POR_AGENCIA = "paid_agency";
 
 /** `YYYY-MM-DD` → timestamp ISO de ese día a las 12:00 hora de Costa Rica. */
 export function mediodiaCR(fecha: string): string {

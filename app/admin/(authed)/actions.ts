@@ -13,7 +13,13 @@ import { siteConfig } from "@/lib/site-config";
 import { generatePaymentToken } from "@/lib/payment-token";
 import { nextBookingOrderNumber } from "@/lib/booking-number";
 import type { CartItem } from "@/lib/CartContext";
-import { errorFechaPago, mediodiaCR, PAGOS_FECHADOS_A_MANO } from "@/lib/fecha-pago";
+import {
+  errorFechaPago,
+  mediodiaCR,
+  PAGOS_FECHADOS_A_MANO,
+  AGENCIA_SIN_PAGAR,
+  PAGADO_POR_AGENCIA,
+} from "@/lib/fecha-pago";
 
 export async function logoutAction(): Promise<void> {
   await clearAdminSession();
@@ -148,8 +154,8 @@ function isValidTime(s: string): boolean {
 }
 
 /**
- * Corrige la fecha REAL de pago de una reserva pagada por WeTravel (o del
- * sistema viejo). Guarda `consulted_at` = ese día a las 12:00 de Costa Rica
+ * Corrige la fecha REAL de pago de una reserva pagada por WeTravel, por una
+ * agencia o del sistema viejo. Guarda `consulted_at` = ese día a las 12:00 de Costa Rica
  * (convención de lib/fecha-pago.ts) para que Analytics cuente la venta en el
  * mes en que entró la plata y no en el día en que Diego la marcó pagada.
  *
@@ -197,6 +203,45 @@ export async function updatePaidAtAction(formData: FormData): Promise<void> {
   revalidatePath("/admin/analytics");
   revalidatePath(`/admin/${orderNumber}`);
   redirect(`/admin/${orderNumber}?saved=paid-at`);
+}
+
+/**
+ * La agencia (Find My Costa Rica, etc.) ya nos pagó una venta que estaba
+ * "agency_unpaid": pasa a "paid_agency" con `consulted_at` = el día real del
+ * pago a las 12:00 CR, y desde ahí Analytics la cuenta como ingreso.
+ */
+export async function markAgencyPaidAction(formData: FormData): Promise<void> {
+  if (!(await isAdminAuthed())) {
+    redirect("/admin/login");
+  }
+
+  const orderNumber = String(formData.get("orderNumber") ?? "").trim();
+  const paidAt = String(formData.get("paidAt") ?? "").trim();
+  if (!orderNumber) return;
+  if (errorFechaPago(paidAt)) {
+    redirect(`/admin/${orderNumber}?error=paid-at`);
+  }
+
+  // Solo la primera llamada encuentra la fila sin pagar: repetir no la mueve.
+  const { data: updated, error: writeErr } = await supabaseAdmin
+    .from("bookings")
+    .update({ tilopay_response: PAGADO_POR_AGENCIA, consulted_at: mediodiaCR(paidAt) })
+    .eq("order_number", orderNumber)
+    .eq("status", "approved")
+    .eq("tilopay_response", AGENCIA_SIN_PAGAR)
+    .select("order_number");
+  if (writeErr) {
+    console.error("[admin] markAgencyPaid write failed:", writeErr);
+    return;
+  }
+  if (!updated || updated.length === 0) {
+    redirect(`/admin/${orderNumber}?error=paid-at`);
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/analytics");
+  revalidatePath(`/admin/${orderNumber}`);
+  redirect(`/admin/${orderNumber}?saved=agency-paid`);
 }
 
 /**
