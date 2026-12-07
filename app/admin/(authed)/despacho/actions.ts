@@ -8,6 +8,7 @@ import { sendBookingEmails } from "@/lib/email";
 import { nextBookingOrderNumber } from "@/lib/booking-number";
 import type { CartItem } from "@/lib/CartContext";
 import { hoyCR } from "@/lib/cierre-semanal";
+import { errorFechaPago, mediodiaCR, AGENCIA_SIN_PAGAR } from "@/lib/fecha-pago";
 
 async function requireAdmin() {
   if (!(await isAdminAuthed())) redirect("/admin/login");
@@ -389,8 +390,16 @@ export async function createManualBookingAction(fd: FormData): Promise<ManualRes
   const notas = str(fd, "notes");
   const externalSaleId = str(fd, "externalSaleId");
   const enviarCorreo = fd.get("sendEmail") === "on";
+  // Día REAL en que el cliente pagó en WeTravel (no el de hoy): es lo que
+  // Analytics usa para contar la venta en su mes. Ver lib/fecha-pago.ts.
+  const fechaPago = str(fd, "paidAt") || hoyCR();
+  // Venta de agencia que paga después: aprobada (se despacha) pero sin fecha
+  // de pago, así Analytics no la cuenta hasta marcarla pagada en la reserva.
+  const agenciaSinPagar = fd.get("agencyUnpaid") === "on";
 
   if (!customerName) return { ok: false, error: "Falta el nombre del cliente" };
+  const errFechaPago = agenciaSinPagar ? null : errorFechaPago(fechaPago);
+  if (errFechaPago) return { ok: false, error: errFechaPago };
   if (customerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
     return { ok: false, error: "El correo no parece válido" };
   }
@@ -458,7 +467,9 @@ export async function createManualBookingAction(fd: FormData): Promise<ManualRes
 
   const firstFlight = tramos.find((t) => t.flightNumber)?.flightNumber ?? null;
   const notaSistema =
-    `Venta por WhatsApp pagada por WeTravel (viaje manual, anotado en el admin el ${hoy}).` +
+    (agenciaSinPagar
+      ? `Venta de agencia pendiente de pago por la agencia (viaje manual, anotado en el admin el ${hoy}). No cuenta como ingreso hasta marcarla pagada en la reserva.`
+      : `Venta por WhatsApp pagada por WeTravel el ${fechaPago} (viaje manual, anotado en el admin el ${hoy}).`) +
     (externalSaleId ? " Reemplaza una anotación de WeTravel sales (vinculada, no se suma dos veces)." : "");
   const notes = [notas, notaSistema].filter(Boolean).join("\n\n");
 
@@ -478,8 +489,8 @@ export async function createManualBookingAction(fd: FormData): Promise<ManualRes
     status: "approved",
     kind: "shuttle",
     created_by_admin: true,
-    tilopay_response: "paid_via_wetravel",
-    consulted_at: new Date().toISOString(),
+    tilopay_response: agenciaSinPagar ? AGENCIA_SIN_PAGAR : "paid_via_wetravel",
+    consulted_at: agenciaSinPagar ? null : mediodiaCR(fechaPago),
   });
   if (insertErr) {
     console.error("[admin] createManualBooking insert failed:", insertErr);

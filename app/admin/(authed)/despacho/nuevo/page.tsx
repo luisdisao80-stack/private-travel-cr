@@ -49,7 +49,7 @@ export default async function NuevoViajeManualPage({ searchParams }: { searchPar
           link de pago.
         </p>
       </div>
-      <ManualBookingForm fechaInicial={fecha} ventas={sinReserva} puedeVincular={conVinculo} action={createManualBookingAction} />
+      <ManualBookingForm fechaInicial={fecha} hoy={hoyCR()} ventas={sinReserva} puedeVincular={conVinculo} action={createManualBookingAction} />
     </div>
   );
 }

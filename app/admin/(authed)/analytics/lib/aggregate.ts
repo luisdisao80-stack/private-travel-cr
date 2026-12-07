@@ -34,6 +34,11 @@ export type BookingRow = {
    *  status flipped to "approved" manually for an offline payment). Revenue is
    *  bucketed by this date, falling back to created_at when absent. */
   consulted_at?: string | null;
+  /** How the booking was paid. "agency_unpaid" = sold through an agency
+   *  (Find My Costa Rica, etc.) that pays us later: the booking is approved
+   *  so it gets dispatched, but it is NOT revenue until the agency pays and it
+   *  becomes "paid_agency" with a real consulted_at. */
+  tilopay_response?: string | null;
   /** First-touch marketing attribution captured at landing. Optional —
    *  bookings created before attribution shipped (or in private mode) have
    *  none. */
@@ -359,18 +364,26 @@ export function aggregate(
   const sources = new Map<string, SourceAggregate>();
   const landings = new Map<string, LandingAggregate>();
 
+  // Agency sales not yet paid are approved (they must be dispatched) but no
+  // money has come in: leave them out of every revenue figure, including the
+  // recent-bookings list. Once the agency pays they turn into "paid_agency"
+  // with the real payment day in consulted_at and count like any other row.
+  const esAgenciaSinPagar = (r: BookingRow) => r.tilopay_response === "agency_unpaid";
+
   // Sort rows so "recentBookings" is deterministic.
-  const sortedByRecency = [...rows].sort(
+  const sortedByRecency = rows.filter((r) => !esAgenciaSinPagar(r)).sort(
     (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
   );
 
   for (const row of rows) {
+    if (esAgenciaSinPagar(row)) continue;
     const total = toNumber(row.total_usd);
     // Bucket revenue by PAYMENT date, not booking-creation date. A booking can
     // be created one day (created_at) and paid another — e.g. an admin
     // payment-link quote the customer pays two days later. The Tilopay callback
-    // stamps `consulted_at` at the exact moment the payment is approved and is
-    // the ONLY writer of that column, so it's the true "money-in" timestamp.
+    // stamps `consulted_at` at the exact moment the payment is approved. For
+    // WeTravel / manual sales the admin sets it to the REAL payment day at
+    // 12:00 CR (lib/fecha-pago.ts), so it's the true "money-in" timestamp.
     // Fall back to created_at for the rare approved row that never went through
     // the callback (a status flipped to "approved" manually for an offline
     // payment). We deliberately do NOT use updated_at: it moves on any later

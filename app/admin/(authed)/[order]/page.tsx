@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { ChevronLeft, Mail, MessageCircle, Phone, Plane, Calendar, Users, Hotel, FileText, TrendingUp, Globe, MapPinned, Smartphone, Baby, Send, Download, Trash2 } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { pdfTokenFor } from "@/lib/pdf-token";
+import { diaCR, PAGOS_FECHADOS_A_MANO, AGENCIA_SIN_PAGAR } from "@/lib/fecha-pago";
+import { hoyCR } from "@/lib/cierre-semanal";
 import { getAllHotels } from "@/lib/hotels-db";
 import type { CartItem } from "@/lib/CartContext";
 import {
@@ -20,13 +22,15 @@ import {
   resendConfirmationEmailAction,
   sendTripUpdateEmailAction,
   deleteTripAction,
+  updatePaidAtAction,
+  markAgencyPaidAction,
 } from "../actions";
 
 export const dynamic = "force-dynamic";
 
 type Props = {
   params: Promise<{ order: string }>;
-  searchParams: Promise<{ saved?: string; sent?: string }>;
+  searchParams: Promise<{ saved?: string; sent?: string; error?: string }>;
 };
 
 export default async function AdminBookingDetailPage({
@@ -34,19 +38,25 @@ export default async function AdminBookingDetailPage({
   searchParams,
 }: Props) {
   const { order } = await params;
-  const { saved, sent } = await searchParams;
+  const { saved, sent, error: errorFlag } = await searchParams;
   const orderNumber = decodeURIComponent(order);
 
   // One-shot status flags set by the server actions via redirect.
   // ?saved=trip-N       → trip N was just edited (DB only, no email sent)
   // ?saved=trip-deleted → a trip was just removed + total recalculated
   // ?sent=update        → the update notification email was just dispatched
+  // ?saved=paid-at      → la fecha de pago (consulted_at) se acaba de corregir
+  // ?saved=agency-paid  → una venta de agencia se acaba de marcar pagada
+  // ?error=paid-at      → la fecha de pago venía inválida / futura / no aplica
   const justDeletedTrip = saved === "trip-deleted";
   const justSavedTripIdx =
     !justDeletedTrip && saved?.startsWith("trip-")
       ? parseInt(saved.slice(5), 10)
       : null;
   const justSentUpdate = sent === "update";
+  const justSavedPaidAt = saved === "paid-at";
+  const justMarkedAgencyPaid = saved === "agency-paid";
+  const paidAtError = errorFlag === "paid-at";
 
   // Fetch the booking and the hotel list in parallel — hotels feed the
   // per-trip <EditableTripAddresses> autocomplete so Diego gets the same
@@ -57,7 +67,7 @@ export default async function AdminBookingDetailPage({
     supabaseAdmin
       .from("bookings")
       .select(
-        "order_number, customer_name, customer_email, customer_phone, customer_hotel, flight_number, flight_time, notes, items, total_usd, currency, status, created_at, reminder_sent_at, tilopay_auth, tilopay_last4, attribution",
+        "order_number, customer_name, customer_email, customer_phone, customer_hotel, flight_number, flight_time, notes, items, total_usd, currency, status, created_at, consulted_at, tilopay_response, reminder_sent_at, tilopay_auth, tilopay_last4, attribution",
       )
       .eq("order_number", orderNumber)
       .maybeSingle(),
@@ -74,6 +84,15 @@ export default async function AdminBookingDetailPage({
   if (!data) notFound();
 
   const items = (data.items as CartItem[]) || [];
+  // Fecha de pago: para WeTravel / sistema viejo la pone el admin y se puede
+  // corregir; para Tilopay la puso el callback y solo se muestra.
+  const fechaPagoEditable = (PAGOS_FECHADOS_A_MANO as readonly string[]).includes(
+    String(data.tilopay_response ?? ""),
+  );
+  const fechaPagoDia = data.consulted_at ? diaCR(data.consulted_at) : null;
+  // Venta de agencia que la agencia paga después: se despacha, pero no es
+  // ingreso hasta marcarla pagada aquí (pasa a "paid_agency").
+  const agenciaSinPagar = data.tilopay_response === AGENCIA_SIN_PAGAR;
   const phone = data.customer_phone || "";
   const phoneDigits = phone.replace(/[^0-9]/g, "");
   const whatsappHref = phoneDigits
@@ -492,6 +511,112 @@ export default async function AdminBookingDetailPage({
           </button>
         </form>
       </div>
+
+      {/* Fecha de pago. Analytics agrupa los ingresos por consulted_at, y
+          para ventas por WeTravel esa fecha la pone el admin al marcar la
+          reserva pagada — a veces meses después del pago real (Diego,
+          2026-12-06: diciembre marcaba $20,936 cuando la plata real era
+          $16,895). Aquí se corrige al día en que el cliente pagó. Para
+          pagos por web la fecha es la del callback de Tilopay: solo texto. */}
+      {data.status === "approved" && (
+        <div
+          className={`border rounded-xl p-5 mt-6 transition-colors ${
+            justSavedPaidAt || justMarkedAgencyPaid
+              ? "bg-adm-ok/5 border-adm-ok/40"
+              : agenciaSinPagar
+                ? "bg-adm-danger/5 border-adm-danger/30"
+                : "bg-adm-surface border-adm-border"
+          }`}
+        >
+          <h2 className="text-sm font-bold uppercase tracking-wider text-adm-muted mb-2 inline-flex items-center gap-2">
+            <Calendar size={14} className="text-adm-accent" />
+            Fecha de pago
+          </h2>
+          {agenciaSinPagar ? (
+            <>
+              <p className="text-xs text-adm-danger mb-4 leading-relaxed">
+                <strong>Venta de agencia, pendiente de pago (no cuenta como ingreso).</strong>{" "}
+                La reserva está aprobada y se despacha, pero Analytics no la suma hasta que la
+                agencia pague. Cuando pague, poné el día real del pago y marcala.
+              </p>
+              {paidAtError && (
+                <div className="mb-4 rounded-md border border-adm-danger/40 bg-adm-danger/10 px-3 py-2 text-xs text-adm-danger">
+                  La fecha no es válida o es futura. No se guardó nada.
+                </div>
+              )}
+              <form action={markAgencyPaidAction} className="flex items-center gap-3 flex-wrap">
+                <input type="hidden" name="orderNumber" value={data.order_number} />
+                <input
+                  type="date"
+                  name="paidAt"
+                  required
+                  defaultValue={hoyCR()}
+                  max={hoyCR()}
+                  className="bg-adm-bg border border-adm-border-strong focus:border-adm-accent/60 focus:outline-none rounded-md px-3 py-2 text-sm"
+                />
+                <button
+                  type="submit"
+                  className="bg-adm-ok hover:bg-adm-ok/85 text-adm-on-accent font-bold text-xs px-4 py-2 rounded-md transition-colors"
+                >
+                  Marcar pagada por la agencia
+                </button>
+              </form>
+            </>
+          ) : fechaPagoEditable ? (
+            <>
+              {justMarkedAgencyPaid && (
+                <div className="mb-4 rounded-md border border-adm-ok/40 bg-adm-ok/10 px-3 py-2 text-xs text-adm-ok">
+                  ✅ <strong>Marcada como pagada por la agencia.</strong> Analytics ya la cuenta en ese mes.
+                </div>
+              )}
+              <p className="text-xs text-adm-faint mb-4 leading-relaxed">
+                El día en que el cliente (o la agencia) pagó, no el día en que se
+                marcó pagada. Analytics cuenta la venta en el mes de esta fecha.
+                {fechaPagoDia && (
+                  <>
+                    {" "}Ahora: <span className="text-adm-accent font-medium font-mono">{fechaPagoDia}</span>.
+                  </>
+                )}
+              </p>
+              {justSavedPaidAt && (
+                <div className="mb-4 rounded-md border border-adm-ok/40 bg-adm-ok/10 px-3 py-2 text-xs text-adm-ok">
+                  ✅ <strong>Fecha de pago guardada.</strong> Analytics ya la cuenta en ese mes.
+                </div>
+              )}
+              {paidAtError && (
+                <div className="mb-4 rounded-md border border-adm-danger/40 bg-adm-danger/10 px-3 py-2 text-xs text-adm-danger">
+                  La fecha no es válida o es futura. No se guardó nada.
+                </div>
+              )}
+              <form action={updatePaidAtAction} className="flex items-center gap-3 flex-wrap">
+                <input type="hidden" name="orderNumber" value={data.order_number} />
+                <input
+                  type="date"
+                  name="paidAt"
+                  required
+                  defaultValue={fechaPagoDia ?? hoyCR()}
+                  max={hoyCR()}
+                  className="bg-adm-bg border border-adm-border-strong focus:border-adm-accent/60 focus:outline-none rounded-md px-3 py-2 text-sm"
+                />
+                <button
+                  type="submit"
+                  className="bg-adm-accent hover:bg-adm-accent-hover text-adm-on-accent font-bold text-xs px-4 py-2 rounded-md transition-colors"
+                >
+                  Guardar
+                </button>
+              </form>
+            </>
+          ) : (
+            <p className="text-xs text-adm-faint leading-relaxed">
+              Pagada por web (Tilopay) el{" "}
+              <span className="text-adm-accent font-medium">
+                {data.consulted_at ? formatCRDateTime(new Date(data.consulted_at)) : "—"}
+              </span>
+              . Esta fecha la puso el cobro en el momento del pago y no se edita.
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Notify-customer-of-changes card. Used after Diego edits a
           trip's date / time — the save action no longer auto-emails

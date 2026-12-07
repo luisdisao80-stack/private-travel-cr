@@ -181,8 +181,8 @@ export default async function CierrePage({ searchParams }: { searchParams: Searc
         <div className="px-4 py-3 border-b border-adm-border">
           <h2 className="text-sm font-bold">Por proveedor</h2>
           <p className="text-xs text-adm-muted mt-0.5">
-            Los viajes que entraron por la web se pagan contra factura del proveedor; los de WeTravel, sin factura.
-            Si el proveedor entrega <b>factura electrónica</b>, en los viajes de la web se le suma 13% de IVA; en los de WeTravel no.
+            Los viajes que entraron por la web se pagan contra factura del proveedor; los de WeTravel o de agencia, sin factura.
+            Si el proveedor entrega <b>factura electrónica</b>, en los viajes de la web se le suma 13% de IVA; en los de WeTravel o de agencia no.
             Cada proveedor tiene su propio Excel con solo sus viajes, para mandárselo por WhatsApp
             {semana.cerrado ? "." : " (mientras la semana esté abierta sale marcado BORRADOR)."}
             {" "}A los <b>choferes de planta</b> no se les paga por viaje; la columna <b>Ventas</b> suma lo que

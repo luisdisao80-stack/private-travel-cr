@@ -47,7 +47,7 @@ export default function DispatchRow({ orden, fecha, tramo, pago, providers, init
   const prov = providers.find((p) => String(p.id) === providerId) || null;
   const esPlanta = !!prov?.es_planta;
   // IVA 13% solo si el proveedor factura Y el cliente pagó por la web (Tilopay).
-  // En WeTravel no se suma nada aunque el proveedor facture.
+  // En WeTravel o agencia no se suma nada aunque el proveedor facture.
   const factura = !esPlanta && !!prov?.factura;
   const cobraIva = factura && llevaIva(true, pago);
   const netoNum = Number(neto);
@@ -202,12 +202,12 @@ export default function DispatchRow({ orden, fecha, tramo, pago, providers, init
           <span
             className="text-[10px] uppercase tracking-wider font-bold text-adm-faint border border-adm-border-strong rounded-md px-2 py-1"
             title={
-              pago === "WeTravel"
-                ? "Pagado por WeTravel: no lleva IVA aunque el proveedor facture"
+              pago === "WeTravel" || pago === "Agencia"
+                ? `Pagado por ${pago === "Agencia" ? "una agencia" : "WeTravel"}: no lleva IVA aunque el proveedor facture`
                 : "La reserva aún no está pagada: el 13% solo aplica si se paga por la web"
             }
           >
-            {pago === "WeTravel" ? "WeTravel · sin IVA" : "IVA 13% solo si paga por web"}
+            {pago === "WeTravel" || pago === "Agencia" ? `${pago} · sin IVA` : "IVA 13% solo si paga por web"}
           </span>
         )}
         {providerId && esPlanta && (
