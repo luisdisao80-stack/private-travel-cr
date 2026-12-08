@@ -89,7 +89,7 @@ Everyone plans the arrival transfer and forgets the departure one. It's the same
 | [Playa Conchal → LIR Airport](/private-shuttle/conchal-to-lir-liberia-int-airport) | **$150** | $190 | 1 h |
 | [Playa Flamingo → LIR Airport](/private-shuttle/flamingo-to-lir-liberia-int-airport) | **$150** | $190 | 1 h |
 | [La Fortuna → LIR Airport](/private-shuttle/la-fortuna-to-lir) | **$225** | $280 | 3 h |
-| [Jacó → LIR Airport](/private-shuttle/jaco-to-lir-liberia-int-airport) | **$300** | $345 | 3 h 30 min |
+| [Jacó → LIR Airport](/private-shuttle/jaco-to-lir-liberia-int-airport) | **$330** | $375 | 3 h 30 min |
 | [Santa Teresa → LIR Airport](/private-shuttle/santa-teresa-to-lir-liberia-int-airport) | **$350** | $395 | 5 h |
 
 Rule of thumb for departure pickups: **4 hours before an international flight** from anywhere 3 hours out, 5–6 hours from Santa Teresa or Puerto Viejo. From Papagayo or Tamarindo to LIR, 3 hours is plenty. Morning traffic entering the San José metro area is the one thing that reliably eats the buffer.
