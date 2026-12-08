@@ -81,7 +81,7 @@ You can buy almost anything in Costa Rica (we have major pharmacy chains everywh
 - **Band-aids and blister bandages.** Hiking, water shoes, all of it.
 - **Antibiotic ointment (Neosporin or similar).** Cuts in the tropics get infected fast.
 - **Any prescription medication** in original containers. Bring more than the trip length in case of delays.
-- **Motion sickness pills** (Dramamine, Bonine) if anyone is sensitive — the road from San José to La Fortuna and especially from La Fortuna to Monteverde is *winding*. Read more in our [La Fortuna to Monteverde guide](/blog/la-fortuna-to-monteverde).
+- **Motion sickness pills** (Dramamine, Bonine) if anyone is sensitive — the road from San José to La Fortuna and especially from La Fortuna to Monteverde is *winding*. Read more in our [La Fortuna to Monteverde guide](/private-shuttle/la-fortuna-to-monteverde).
 - **A small electrolyte powder pack.** Liquid I.V., LMNT, or local Suero — useful after a hot hike or a stomach upset.
 
 ## The under-mentioned essentials

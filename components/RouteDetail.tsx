@@ -15,6 +15,8 @@ import RelatedArticles from "@/components/RelatedArticles";
 import RouteReviews from "@/components/RouteReviews";
 import RouteTrust from "@/components/RouteTrust";
 import RouteBookingWidget from "@/components/routes/RouteBookingWidget";
+import RouteEditorialSection from "@/components/RouteEditorialSection";
+import { getRouteEditorial } from "@/lib/route-editorial";
 import Price from "@/components/Price";
 
 // Generic auto-FAQs that work for every route. Manual route.faqs land
@@ -131,6 +133,11 @@ export default function RouteDetail({
   // If this route's destination has a curated hub page, link to it so the
   // visitor (and Google) can jump to "every way to reach <destination>".
   const destinationHub = getDestinationByDbName(route.destino);
+
+  // Rutas mas vendidas con contenido editorial propio (antes vivia en posts
+  // del blog que canibalizaban estas paginas; ver lib/route-editorial.ts).
+  // Cuando existe, sustituye la tabla comparativa generica de abajo.
+  const editorial = getRouteEditorial(route.slug);
 
   // `routes.slug` is nullable; resolve each related route's href once and drop
   // the rows that have none instead of linking to "/routes/null".
@@ -341,7 +348,14 @@ export default function RouteDetail({
             way" queries (featured-snippet material). Prices for the non-
             shuttle options are honest country-wide ranges, so the section
             is safe to render on every route. */}
-        {route.precio1a6 ? (
+        {editorial ? (
+          <RouteEditorialSection
+            route={route}
+            editorial={editorial}
+            originName={originName}
+            destName={destName}
+          />
+        ) : route.precio1a6 ? (
           <section className="mb-12">
             <h2 className="text-2xl font-bold text-blue-900 mb-4">
               How to get from {originName} to {destName}

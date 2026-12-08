@@ -24,9 +24,6 @@ type RouteKey = { origen: string; destino: string };
 // (e.g. "San Jose Airport", not "SJO" — the routes table stores the
 // human-readable form). Highest priority.
 const EXACT_PAIR_TO_SLUG: Record<string, string> = {
-  "San Jose Airport→La Fortuna (Arenal)": "sjo-to-la-fortuna",
-  "La Fortuna (Arenal)→Monteverde (Cloud Forest)": "la-fortuna-to-monteverde",
-  "Liberia Airport→Tamarindo (Guanacaste)": "liberia-airport-to-tamarindo",
 };
 
 // Substring keyword in the destino → blog slugs. Used when no exact
@@ -45,7 +42,7 @@ const DESTINATION_KEYWORD_TO_SLUGS: Array<{ keyword: string; slugs: string[] }> 
   },
   {
     keyword: "Monteverde",
-    slugs: ["monteverde-travel-guide", "la-fortuna-to-monteverde"],
+    slugs: ["monteverde-travel-guide"],
   },
   {
     keyword: "Manuel Antonio",
@@ -57,7 +54,7 @@ const DESTINATION_KEYWORD_TO_SLUGS: Array<{ keyword: string; slugs: string[] }> 
   },
   {
     keyword: "Tamarindo",
-    slugs: ["tamarindo-travel-guide", "manuel-antonio-vs-tamarindo", "liberia-airport-to-tamarindo"],
+    slugs: ["tamarindo-travel-guide", "manuel-antonio-vs-tamarindo"],
   },
 ];
 
@@ -66,7 +63,7 @@ const DESTINATION_KEYWORD_TO_SLUGS: Array<{ keyword: string; slugs: string[] }> 
 // match so airport guides supplement the destination guide.
 const ORIGIN_KEYWORD_TO_SLUGS: Array<{ keyword: string; slugs: string[] }> = [
   { keyword: "San Jose Airport", slugs: ["sjo-airport-arrival-guide"] },
-  { keyword: "Liberia Airport", slugs: ["liberia-airport-to-tamarindo"] },
+  { keyword: "Liberia Airport", slugs: ["tamarindo-travel-guide"] },
 ];
 
 // Always-relevant fallbacks. We pull from here when the route is too

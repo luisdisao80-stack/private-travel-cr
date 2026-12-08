@@ -92,18 +92,6 @@ const LA_FORTUNA_RESTAURANTS_FAQ = [
 // reader straight to the bookable version. Posts not in this map fall
 // back to the generic /private-transportation-costa-rica link.
 const ROUTE_CTA: Record<string, { href: string; anchor: string }> = {
-  "sjo-to-la-fortuna": {
-    href: "/private-shuttle/sjo-to-la-fortuna",
-    anchor: "San Jose Airport to La Fortuna shuttle",
-  },
-  "la-fortuna-to-monteverde": {
-    href: "/private-shuttle/la-fortuna-to-monteverde",
-    anchor: "La Fortuna to Monteverde shuttle",
-  },
-  "liberia-airport-to-tamarindo": {
-    href: "/private-shuttle/lir-liberia-int-airport-to-tamarindo",
-    anchor: "Liberia Airport to Tamarindo shuttle",
-  },
   "how-much-does-costa-rica-shuttle-cost": {
     href: "/costa-rica-airport-transfers",
     anchor: "Costa Rica airport transfers",

@@ -31,7 +31,7 @@ The most common option. **3 hours by private shuttle, 135 km**, via Route 1 to N
 
 If you're flying in from North America or Europe, SJO usually has cheaper flights. The drive is fully paved and our drivers know every curve.
 
-We wrote a [detailed breakdown of the SJO → La Fortuna route here](/blog/sjo-to-la-fortuna), including timing tips, lunch stops, and what to pack for the drive.
+We wrote a [detailed breakdown of the SJO → La Fortuna route here](/private-shuttle/sjo-to-la-fortuna), including timing tips, lunch stops, and what to pack for the drive.
 
 Direct booking: [private shuttle from SJO to La Fortuna](/private-shuttle/sjo-to-la-fortuna).
 

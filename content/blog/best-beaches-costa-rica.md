@@ -38,7 +38,7 @@ The most famous beach town in Costa Rica. Wide golden sand, reliable surf, walka
 - **Swim safety:** Good in the middle of the bay, **riptides at the north end** near the river mouth. Don't swim there.
 - **Kid-friendly:** Yes — surf schools take kids as young as 6.
 - **Best time:** December–April (dry, busy), or May–June for the same weather minus 30% on hotels.
-- **How to get there:** 1h 15min from LIR — [LIR to Tamarindo](/private-shuttle/lir-liberia-int-airport-to-tamarindo) is $150, or [SJO to Tamarindo](/private-shuttle/sjo-to-tamarindo) is $345 and a 5-hour day. See our full [Liberia airport to Tamarindo guide](/blog/liberia-airport-to-tamarindo) for all the options.
+- **How to get there:** 1h 15min from LIR — [LIR to Tamarindo](/private-shuttle/lir-liberia-int-airport-to-tamarindo) is $150, or [SJO to Tamarindo](/private-shuttle/sjo-to-tamarindo) is $345 and a 5-hour day. See our full [Liberia airport to Tamarindo guide](/private-shuttle/lir-liberia-int-airport-to-tamarindo) for all the options.
 
 ### 3. Playa Hermosa (Guanacaste)
 

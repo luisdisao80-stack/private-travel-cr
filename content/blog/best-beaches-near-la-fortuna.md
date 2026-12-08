@@ -108,7 +108,7 @@ The single most popular trip pattern I drive is **San José → La Fortuna → a
 
 ### Option A: SJO → La Fortuna → Manuel Antonio → SJO (7 days)
 
-The easiest first-trip combo. Fly into SJO, take a [3-hour shuttle to La Fortuna](/blog/sjo-to-la-fortuna), spend 3 nights with the volcano. Then 4–5 hours south to Manuel Antonio, 3–4 nights there. Shuttle back to SJO (3 hours) for the flight home.
+The easiest first-trip combo. Fly into SJO, take a [3-hour shuttle to La Fortuna](/private-shuttle/sjo-to-la-fortuna), spend 3 nights with the volcano. Then 4–5 hours south to Manuel Antonio, 3–4 nights there. Shuttle back to SJO (3 hours) for the flight home.
 
 - **Total in-vehicle time:** ~10 hours over the whole week. Manageable.
 - **What you see:** Volcano, hot springs, waterfalls, jungle hikes, monkeys, sloths, Pacific beach.

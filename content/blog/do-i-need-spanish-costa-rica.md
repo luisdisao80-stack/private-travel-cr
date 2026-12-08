@@ -29,7 +29,7 @@ If your trip is in the standard tourist circuit, you can get through it in Engli
 - **Puerto Viejo (Caribbean).** English plus Caribbean English Creole — locally accented but understandable.
 - **All shuttle drivers in the major companies** (including ours).
 
-If your itinerary is **fly into SJO → La Fortuna → Manuel Antonio → fly out**, you can do the whole trip with zero Spanish. That's actually the most common trip we drive. See our [SJO to La Fortuna shuttle guide](/blog/sjo-to-la-fortuna) for one example.
+If your itinerary is **fly into SJO → La Fortuna → Manuel Antonio → fly out**, you can do the whole trip with zero Spanish. That's actually the most common trip we drive. See our [SJO to La Fortuna shuttle guide](/private-shuttle/sjo-to-la-fortuna) for one example.
 
 ## Where Spanish helps (but isn't required)
 
