@@ -57,6 +57,17 @@ const nextConfig: NextConfig = {
       { source: "/tours.php", destination: "/tours", permanent: true },
       { source: "/fleet.php", destination: "/fleet", permanent: true },
 
+      // ---- Posts del blog fusionados con su pagina de ruta (2026-12-08) ----
+      // Los tres posts rankeaban en pagina 1 para las mismas busquedas
+      // comerciales que sus paginas de ruta y Google hundio la pagina que
+      // vende (SJO -> La Fortuna: posicion 14 en junio, 54 en diciembre).
+      // El contenido unico de cada post ahora se renderiza en la ruta
+      // (lib/route-editorial.ts) y el post hace 301 para traspasar la
+      // autoridad a la unica pagina que queda.
+      { source: "/blog/sjo-to-la-fortuna", destination: "/private-shuttle/sjo-to-la-fortuna", permanent: true },
+      { source: "/blog/la-fortuna-to-monteverde", destination: "/private-shuttle/la-fortuna-to-monteverde", permanent: true },
+      { source: "/blog/liberia-airport-to-tamarindo", destination: "/private-shuttle/lir-liberia-int-airport-to-tamarindo", permanent: true },
+
       // ---- Legacy blog URLs (the old site used /blog/post/<slug>) ----
       // Search Console (2026-06-05) showed several of these still
       // indexed with hundreds of impressions. Without these specific
