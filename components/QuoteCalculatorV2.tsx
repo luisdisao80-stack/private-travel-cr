@@ -35,6 +35,7 @@ import {
   isPickupWithinLeadTime,
 } from "@/lib/booking-rules";
 import { MapPin, Users, Crown, ArrowRight, ArrowLeftRight, Plane, Clock, Calendar, Baby, MapPinned } from "lucide-react";
+import { isFerryRoute, ferryNoticeShort } from "@/lib/ferry-routes";
 
 type Props = {
   locations: string[];
@@ -834,6 +835,14 @@ export default function QuoteCalculatorV2({
               </div>
             ) : null}
           </div>
+          {/* Ferry Puntarenas–Paquera con cambio de chofer (Diego
+              2026-12-08): se avisa junto al precio, antes de agregar. */}
+          {route && isFerryRoute(route.origen, route.destino) ? (
+            <p className="mb-4 flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs leading-snug text-sky-900">
+              <span className="shrink-0" aria-hidden>⛴️</span>
+              <span>{ferryNoticeShort(es ? "es" : "en")}</span>
+            </p>
+          ) : null}
           {/* Fecha y hora YA NO bloquean el add-to-cart (Diego, 2026-08-28:
               "a la hora de querer agregar un segundo viaje me está pidiendo
               igual llenar todos los datos").

@@ -23,6 +23,7 @@ import Price from "@/components/Price";
 import { useCurrency } from "@/lib/CurrencyContext";
 import { useLanguage } from "@/lib/LanguageContext";
 import { formatPrice } from "@/lib/currency";
+import { isFerryRoute, ferryNoticeShort } from "@/lib/ferry-routes";
 
 type Props = {
   items: CartItem[];
@@ -154,6 +155,13 @@ export default function OrderSummarySidebar({ items, totalPrice, onAddAnotherTri
                           {it.passengers} pax
                         </span>
                       </div>
+                      {/* Ferry con cambio de chofer (Diego 2026-12-08). */}
+                      {isFerryRoute(it.fromName, it.toName) ? (
+                        <div className="mt-2.5 flex items-start gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-xs leading-snug text-sky-900">
+                          <span className="shrink-0" aria-hidden>⛴️</span>
+                          <span>{ferryNoticeShort(es ? "es" : "en")}</span>
+                        </div>
+                      ) : null}
                     </div>
                   </div>
                 </div>
