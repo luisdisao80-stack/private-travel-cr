@@ -33,6 +33,7 @@ import {
   type RoutePrices,
 } from "@/lib/quote-helpers";
 import { totalStopHours, type RouteStop } from "@/lib/route-stops";
+import { isFerryRoute, ferryNoticeShort } from "@/lib/ferry-routes";
 
 type Props = {
   /**
@@ -359,6 +360,16 @@ export default function RouteBookingWidget({
                   : "El precio de arriba cubre el tiempo del chofer y la espera. Las entradas NO están incluidas: esas las pagás vos directamente en cada lugar. Las comidas tampoco van incluidas."}
               </p>
             </div>
+          ) : null}
+
+          {/* Ferry Puntarenas–Paquera con cambio de chofer (Diego,
+              2026-12-08). Va pegado al total para que se lea ANTES de
+              tocar "Agregar al carrito", no en la letra chica. */}
+          {isFerryRoute(origen, destino) ? (
+            <p className="mb-3 flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs leading-snug text-sky-900">
+              <span className="shrink-0" aria-hidden>⛴️</span>
+              <span>{ferryNoticeShort(en ? "en" : "es")}</span>
+            </p>
           ) : null}
 
           <div className="mb-4 flex items-end justify-between gap-3 border-t border-slate-200 pt-4">

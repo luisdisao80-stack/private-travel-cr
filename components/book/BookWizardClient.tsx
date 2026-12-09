@@ -20,6 +20,7 @@ import { useCart } from "@/lib/CartContext";
 import { useLanguage } from "@/lib/LanguageContext";
 import { resolveLocationWithHotels } from "@/lib/locations";
 import { getVehicleForPax, getVehicleName, MAX_TOTAL_PAX } from "@/lib/quote-helpers";
+import { isFerryRoute, ferryNoticeShort } from "@/lib/ferry-routes";
 import type { Hotel } from "@/lib/types";
 
 type Props = { locations: string[]; hotels?: Hotel[] };
@@ -666,6 +667,13 @@ export default function BookWizardClient({ locations, hotels = [] }: Props) {
                                 </span>
                               ) : null}
                             </div>
+                            {/* Ferry con cambio de chofer (Diego 2026-12-08). */}
+                            {isFerryRoute(it.fromName, it.toName) ? (
+                              <div className="mt-1.5 flex items-start gap-1.5 rounded-md border border-sky-200 bg-sky-50 px-2 py-1 text-[11px] leading-snug text-sky-900">
+                                <span className="shrink-0" aria-hidden>⛴️</span>
+                                <span>{ferryNoticeShort(lang === "en" ? "en" : "es")}</span>
+                              </div>
+                            ) : null}
                           </div>
                           <div className="flex shrink-0 items-center gap-2">
                             <span className="text-sm font-bold text-blue-900">

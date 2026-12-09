@@ -22,6 +22,7 @@ import { useLanguage } from "@/lib/LanguageContext";
 import { useCurrency } from "@/lib/CurrencyContext";
 import { formatPrice } from "@/lib/currency";
 import { isAirport } from "@/lib/quote-helpers";
+import { isFerryRoute, ferryNoticeShort } from "@/lib/ferry-routes";
 import {
   isFirstTripLeadTimeOk,
   isCartPeakSeasonOk,
@@ -344,6 +345,16 @@ export default function Cart() {
                             </div>
                           )}
                         </div>
+
+                        {/* Ferry con cambio de chofer (Diego 2026-12-08):
+                            se repite acá porque el carrito es lo último
+                            que ve antes de ir a pagar. */}
+                        {isFerryRoute(item.fromName, item.toName) && (
+                          <div className="mb-3 flex items-start gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-xs leading-snug text-sky-900">
+                            <span className="shrink-0" aria-hidden>⛴️</span>
+                            <span>{ferryNoticeShort(lang === "es" ? "es" : "en")}</span>
+                          </div>
+                        )}
 
                         {/* Pickup / Dropoff with vehicle photo */}
                         <div className="flex gap-3 mb-3 pb-3 border-b border-slate-200">

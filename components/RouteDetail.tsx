@@ -5,6 +5,7 @@ import type { BlogPostMeta } from "@/lib/blog";
 import { routeHref } from "@/lib/popular-routes";
 import { isAirport } from "@/lib/quote-helpers";
 import { getStopsForRoute } from "@/lib/route-stops";
+import { isFerryRoute, ferryNoticeText } from "@/lib/ferry-routes";
 import { getDestinationByDbName } from "@/lib/destinations";
 import { displayLocation } from "@/lib/locations";
 import { siteConfig } from "@/lib/site-config";
@@ -128,7 +129,22 @@ export default function RouteDetail({
   // they're route-specific and more valuable for long-tail SEO. Auto-FAQs
   // fill in below so every route page still ships with at least 3-4 Q&As.
   const manualFAQs = Array.isArray(route.faqs) ? route.faqs : [];
-  const allFAQs: RouteFAQ[] = [...manualFAQs, ...buildAutoFAQs(route, originName, destName)];
+
+  // Santa Teresa / Montezuma ↔ SJO, Jacó, Manuel Antonio, Uvita se hacen
+  // por el ferry Puntarenas–Paquera con un chofer a cada lado (Diego,
+  // 2026-12-08). Se dice en el aviso junto al precio Y en una FAQ, para
+  // que quien compra directo en la página no se entere al llegar al
+  // muelle.
+  const ferry = isFerryRoute(route.origen, route.destino);
+  const ferryFAQ: RouteFAQ[] = ferry
+    ? [
+        {
+          question: `Does the shuttle from ${originName} to ${destName} take the ferry?`,
+          answer: `Yes. ${ferryNoticeText("en", destName)} The price shown is for the complete door-to-door service with both drivers.`,
+        },
+      ]
+    : [];
+  const allFAQs: RouteFAQ[] = [...manualFAQs, ...ferryFAQ, ...buildAutoFAQs(route, originName, destName)];
 
   // If this route's destination has a curated hub page, link to it so the
   // visitor (and Google) can jump to "every way to reach <destination>".
@@ -226,6 +242,19 @@ export default function RouteDetail({
               Hasta el 2026-08-30 esta página no tenía ningún campo de
               reserva: sólo un "Book Now" que mandaba a /book a re-elegir
               el origen y el destino que ya están en el H1. */}
+          {ferry ? (
+            <div className="mb-5 flex gap-3 rounded-xl border border-sky-200 bg-sky-50 p-4">
+              <span className="shrink-0 text-xl leading-none" aria-hidden>⛴️</span>
+              <div>
+                <p className="text-sm font-bold text-sky-900">
+                  This route includes a ferry crossing with a change of driver
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-sky-900/80">
+                  {ferryNoticeText("en", destName)}
+                </p>
+              </div>
+            </div>
+          ) : null}
           <RouteBookingWidget
             origen={route.origen}
             destino={route.destino}

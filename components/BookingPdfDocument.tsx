@@ -9,6 +9,7 @@ import {
   Font,
 } from "@react-pdf/renderer";
 import type { CartItem } from "@/lib/CartContext";
+import { isFerryRoute, ferryNoticeText } from "@/lib/ferry-routes";
 
 // PDF booking confirmation. Generated server-side from a booking row
 // and streamed to the customer's browser as a download.
@@ -624,6 +625,27 @@ export default function BookingPdfDocument({
                     <View style={styles.dropoffBox}>
                       <Text style={styles.dropoffEyebrow}>Drop off at</Text>
                       <Text style={styles.dropoffText}>{it.dropoffPlace}</Text>
+                    </View>
+                  ) : null}
+                  {/* Ferry Puntarenas–Paquera con cambio de chofer
+                      (Diego 2026-12-08). Mismo aviso que el correo. */}
+                  {isFerryRoute(it.fromName, it.toName) ? (
+                    <View
+                      style={{
+                        marginTop: 8,
+                        padding: 8,
+                        backgroundColor: "#e0f2fe",
+                        borderLeftWidth: 3,
+                        borderLeftColor: "#0284c7",
+                        borderRadius: 4,
+                      }}
+                    >
+                      <Text style={{ fontSize: 7, color: "#075985", fontWeight: 700, marginBottom: 2 }}>
+                        FERRY CROSSING · CHANGE OF DRIVER
+                      </Text>
+                      <Text style={{ fontSize: 8.5, color: "#0c4a6e", lineHeight: 1.4 }}>
+                        {ferryNoticeText("en")}
+                      </Text>
                     </View>
                   ) : null}
                 </View>

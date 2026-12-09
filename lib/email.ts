@@ -16,6 +16,7 @@
 
 import { Resend } from "resend";
 import type { CartItem } from "@/lib/CartContext";
+import { isFerryRoute, ferryNoticeText } from "@/lib/ferry-routes";
 
 // A tour booking ships through the same email pipeline as a shuttle
 // booking, but the shape of the item is different (no fromName/toName/
@@ -468,6 +469,22 @@ function shuttleRowHtml(it: CartItem, idx: number): string {
   const childSeats = seatsLine
     ? `<div style="font-size:12px;color:#c2410c;font-weight:700;margin-top:8px;background:#ffedd5;padding:6px 10px;border-radius:6px;display:inline-block;">👶 Child seats: ${escapeHtml(seatsLine)}</div>`
     : "";
+  // Ferry Puntarenas–Paquera con cambio de chofer (Diego 2026-12-08):
+  // Santa Teresa / Montezuma ↔ SJO, Jacó, Manuel Antonio, Uvita. Caja
+  // celeste propia para que el cliente (y el chofer, en su copia) vean
+  // que el viaje tiene dos tramos y dos choferes.
+  const ferryBox = isFerryRoute(it.fromName, it.toName)
+    ? `
+        <div class="ptcr-ferry-box" style="margin:10px 0 4px 0;padding:12px 14px;background:#e0f2fe;border-left:4px solid #0284c7;border-radius:8px;">
+          <div style="font-size:10px;color:#075985;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;">
+            ⛴️ Ferry crossing · change of driver
+          </div>
+          <div style="font-size:13px;color:#0c4a6e;font-weight:600;line-height:1.45;">
+            ${escapeHtml(ferryNoticeText("en"))}
+          </div>
+        </div>
+      `
+    : "";
   return `
     <tr>
       <td style="padding:16px 20px;border-top:1px solid #e5e7eb;vertical-align:top;">
@@ -483,6 +500,7 @@ function shuttleRowHtml(it: CartItem, idx: number): string {
           ${escapeHtml(it.toName)}
         </div>
         ${dropoffBox}
+        ${ferryBox}
         <div class="ptcr-trip-meta" style="font-size:14px;color:#b45309;font-weight:700;margin-top:12px;padding:8px 12px;background:#fef3c7;border-radius:6px;display:inline-block;">
           📅 ${formatDate(it.date)} · 🕐 ${format12h(it.pickupTime)} · 👥 ${it.passengers} pax${it.flightNumber ? ` · ✈️ Flight ${escapeHtml(it.flightNumber)}` : ""}
         </div>
