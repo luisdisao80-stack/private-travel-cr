@@ -10,6 +10,7 @@ import { reviewStats } from "@/lib/reviews-data";
 import { resolveLocationWithHotels } from "@/lib/locations";
 import { popularDirectUrl } from "@/lib/popular-route-slugs";
 import { getVehicleForPax, getVehicleName, MAX_TOTAL_PAX } from "@/lib/quote-helpers";
+import { isFerryRoute, ferryNoticeShort } from "@/lib/ferry-routes";
 import GoogleGLogo from "@/components/GoogleGLogo";
 import LocationInput from "@/components/LocationInput";
 import RoutePricePreview, { type RouteQuote } from "@/components/RoutePricePreview";
@@ -496,6 +497,19 @@ export default function Hero({
               adults={totalPax}
               onQuote={handleQuote}
             />
+
+            {/* Ferry Puntarenas–Paquera con cambio de chofer. El aviso ya
+                salía en la página de la ruta, el carrito y el checkout
+                (PR 113); Diego pidió el 2026-12-10 que se viera también
+                acá, en el buscador de la home, pegado a la tarjeta de
+                precio para que se lea ANTES de "Add to cart". Se decide
+                por el par resuelto (zonas + hoteles), igual que el precio. */}
+            {isFerryRoute(previewFrom, previewTo) ? (
+              <p className="mt-3 flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-left text-xs leading-snug text-sky-900">
+                <span className="shrink-0" aria-hidden>⛴️</span>
+                <span>{ferryNoticeShort(lang === "en" ? "en" : "es")}</span>
+              </p>
+            ) : null}
 
             {resolveError && (
               <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5 text-center text-xs text-amber-800">
