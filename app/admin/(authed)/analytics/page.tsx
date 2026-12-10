@@ -39,7 +39,7 @@ async function fetchBookings(): Promise<{ rows: BookingRow[]; error: string | nu
   const { data, error } = await supabaseAdmin
     .from("bookings")
     .select(
-      "order_number, customer_name, customer_email, total_usd, items, status, created_at, consulted_at, tilopay_response, attribution"
+      "order_number, customer_name, customer_email, total_usd, items, status, created_at, consulted_at, tilopay_response, attribution, notes, created_by_admin"
     )
     .eq("status", "approved")
     .gte("created_at", cutoff.toISOString())
@@ -159,8 +159,9 @@ export default async function AnalyticsPage() {
         </h1>
         <p className="text-xs text-adm-faint mt-1">
           Revenue = website + WeTravel · America/Costa_Rica timezone · approved
-          bookings only. Bookings count, avg ticket, routes &amp; sources are
-          website-only.
+          bookings only. Manual trips added from Despacho (notebook sales) are
+          NOT counted as revenue. Bookings count, avg ticket, routes &amp;
+          sources are website-only.
         </p>
       </div>
 

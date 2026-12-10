@@ -43,6 +43,11 @@ export type BookingRow = {
    *  bookings created before attribution shipped (or in private mode) have
    *  none. */
   attribution?: Attribution | null;
+  /** Free-text notes. Manual trips created from /admin/despacho/nuevo carry a
+   *  system note "(viaje manual, anotado en el admin el …)"; see esViajeManual. */
+  notes?: string | null;
+  /** True for rows created from the admin (quotes, one-off scripts, manual trips). */
+  created_by_admin?: boolean | null;
 };
 
 /**
@@ -370,13 +375,25 @@ export function aggregate(
   // with the real payment day in consulted_at and count like any other row.
   const esAgenciaSinPagar = (r: BookingRow) => r.tilopay_response === "agency_unpaid";
 
+  // Manual trips Diego adds from /admin/despacho/nuevo are notebook sales
+  // (WhatsApp + WeTravel link) registered so they get dispatched and show up
+  // in the day's sheets. The money came in whenever the link was paid, usually
+  // weeks earlier and with the default "fecha de pago" left on today, so
+  // counting them would inflate "Today" / "This month" with old sales. Diego's
+  // rule (9-dic-2026): manual trips are never added to the sales figures.
+  // Real WeTravel sales created as bookings and marked paid (mark-paid) still
+  // count: they don't carry the manual-trip system note.
+  const esViajeManual = (r: BookingRow) =>
+    !!r.created_by_admin && /\(viaje manual/i.test(r.notes || "");
+  const excluirDeVentas = (r: BookingRow) => esAgenciaSinPagar(r) || esViajeManual(r);
+
   // Sort rows so "recentBookings" is deterministic.
-  const sortedByRecency = rows.filter((r) => !esAgenciaSinPagar(r)).sort(
+  const sortedByRecency = rows.filter((r) => !excluirDeVentas(r)).sort(
     (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
   );
 
   for (const row of rows) {
-    if (esAgenciaSinPagar(row)) continue;
+    if (excluirDeVentas(row)) continue;
     const total = toNumber(row.total_usd);
     // Bucket revenue by PAYMENT date, not booking-creation date. A booking can
     // be created one day (created_at) and paid another — e.g. an admin
