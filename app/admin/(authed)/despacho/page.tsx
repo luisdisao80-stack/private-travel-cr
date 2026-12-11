@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ChevronLeft, ChevronRight, Users, Plane, Baby, Star, CalendarDays, Plus, Check, AlertTriangle } from "lucide-react";
+import { ChevronLeft, ChevronRight, Users, Plane, Baby, Star, CalendarDays, Plus, Check, AlertTriangle, Printer } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import type { CartItem } from "@/lib/CartContext";
-import { fechaCorta, hoyCR, origenPago, sumarDias, type OrigenPago } from "@/lib/cierre-semanal";
+import { cargarTramosDia, type TramoDia } from "@/lib/despacho-dia";
+import { fechaCorta, hoyCR, sumarDias } from "@/lib/cierre-semanal";
 import { hora12, sillasTexto, vueloValido } from "@/lib/hoja-servicio";
 import DispatchRow, { type ProviderOption } from "@/components/admin/DispatchRow";
 import CancelarViajeButton from "@/components/admin/CancelarViajeButton";
@@ -12,15 +12,6 @@ import { cancelBookingAction, removeTramoAction, saveDispatchAction, setDispatch
 export const dynamic = "force-dynamic";
 
 type SearchParams = Promise<{ fecha?: string; nueva?: string; aviso?: string }>;
-
-type BookingRow = {
-  order_number: string;
-  customer_name: string | null;
-  status: string | null;
-  items: CartItem[] | null;
-  tilopay_id: string | null;
-  tilopay_response: string | null;
-};
 
 type DispatchDb = {
   order_number: string;
@@ -31,18 +22,7 @@ type DispatchDb = {
   estado: "asignado" | "hoja_enviada";
 };
 
-type Tramo = {
-  key: string;
-  orden: string;
-  tramo: number;
-  cliente: string;
-  status: string;
-  pago: OrigenPago;
-  /** Tramos de la reserva completa (todos los días), para el botón de cancelar. */
-  totalTramos: number;
-  it: CartItem;
-  d: DispatchDb | null;
-};
+type Tramo = TramoDia & { d: DispatchDb | null };
 
 
 export default async function DespachoPage({ searchParams }: { searchParams: SearchParams }) {
@@ -52,12 +32,8 @@ export default async function DespachoPage({ searchParams }: { searchParams: Sea
   const nueva = /^PTCR-[A-Z0-9-]+$/i.test(sp.nueva || "") ? (sp.nueva as string) : null;
   const aviso = nueva && sp.aviso ? String(sp.aviso).slice(0, 300) : null;
 
-  const [bookingsRes, providersRes, dispatchRes] = await Promise.all([
-    supabaseAdmin
-      .from("bookings")
-      .select("order_number,customer_name,status,items,tilopay_id,tilopay_response")
-      .in("status", ["approved", "pending"])
-      .filter("items", "cs", JSON.stringify([{ date: fecha }])),
+  const [diaRes, providersRes, dispatchRes] = await Promise.all([
+    cargarTramosDia(fecha),
     supabaseAdmin
       .from("providers")
       .select("id,nombre,es_planta,factura,vehiculo")
@@ -74,33 +50,12 @@ export default async function DespachoPage({ searchParams }: { searchParams: Sea
   const dispatchRows = (dispatchRes.data as DispatchDb[] | null) || [];
   const dmap = new Map(dispatchRows.map((d) => [`${d.order_number}#${d.tramo}`, d]));
 
-  const tramos: Tramo[] = [];
-  for (const b of (bookingsRes.data as BookingRow[] | null) || []) {
-    let idx = 0;
-    for (const it of b.items || []) {
-      if (it.date !== fecha) continue;
-      idx += 1;
-      const pago: Tramo["pago"] = origenPago(b);
-      tramos.push({
-        // Key por item, no por posición en el día: al "Quitar este tramo" el
-        // siguiente hereda la posición, y con la key `orden#idx` React le
-        // dejaba el estado (chofer, nota) de la fila que se fue hasta recargar.
-        key: `${b.order_number}#${it.id || idx}`,
-        orden: b.order_number,
-        tramo: idx,
-        cliente: b.customer_name || "—",
-        status: b.status || "",
-        pago,
-        totalTramos: (b.items || []).length,
-        it,
-        d: dmap.get(`${b.order_number}#${idx}`) || null,
-      });
-    }
-  }
-  tramos.sort((a, b) => (a.it.pickupTime || "").localeCompare(b.it.pickupTime || "") || a.orden.localeCompare(b.orden));
+  // Los tramos del día (ya ordenados por hora) salen de lib/despacho-dia,
+  // que comparte con la hoja imprimible; aquí solo se les cuelga el despacho.
+  const tramos: Tramo[] = diaRes.tramos.map((t) => ({ ...t, d: dmap.get(`${t.orden}#${t.tramo}`) || null }));
 
   const enviadas = tramos.filter((t) => t.d?.estado === "hoja_enviada").length;
-  const errores = [bookingsRes.error, providersRes.error, dispatchRes.error].filter(Boolean);
+  const errores = [diaRes.error, providersRes.error, dispatchRes.error].filter(Boolean);
   const faltanTablas = errores.some((e) => /relation .* does not exist|schema cache/i.test(e!.message));
 
   // Asignado = tiene fila en `dispatch` con proveedor. Las dos listas salen
@@ -303,6 +258,15 @@ export default async function DespachoPage({ searchParams }: { searchParams: Sea
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <Link
+            href={`/admin/despacho/imprimir?fecha=${fecha}`}
+            target="_blank"
+            rel="noopener"
+            title="Hoja del día para la oficina: solo la información de los viajes, sin chofer ni pago"
+            className="inline-flex items-center gap-1.5 text-xs text-adm-muted hover:text-adm-accent border border-adm-border-strong rounded-md px-3 py-2"
+          >
+            <Printer size={13} /> Imprimir viajes del día
+          </Link>
           <Link
             href="/admin/despacho/proveedores"
             className="inline-flex items-center gap-1.5 text-xs text-adm-muted hover:text-adm-accent border border-adm-border-strong rounded-md px-3 py-2"
