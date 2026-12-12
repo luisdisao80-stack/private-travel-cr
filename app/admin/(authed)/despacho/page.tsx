@@ -262,7 +262,7 @@ export default async function DespachoPage({ searchParams }: { searchParams: Sea
             href={`/admin/despacho/imprimir?fecha=${fecha}`}
             target="_blank"
             rel="noopener"
-            title="Hoja del día para la oficina: la información de los viajes y si se pagó por Web o WeTravel, sin chofer ni precio"
+            title="Hoja del día para la oficina: la información de los viajes, el precio pagado y si fue por Web o WeTravel, sin chofer ni neto"
             className="inline-flex items-center gap-1.5 text-xs text-adm-muted hover:text-adm-accent border border-adm-border-strong rounded-md px-3 py-2"
           >
             <Printer size={13} /> Imprimir viajes del día

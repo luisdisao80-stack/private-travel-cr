@@ -8,10 +8,10 @@ import ImprimirBarra from "@/components/admin/ImprimirBarra";
 
 // Hoja del día para la oficina: los viajes de una fecha, en orden de hora,
 // con la información del viaje (hora, reserva, cliente, pasajeros, vehículo,
-// extras, dónde recoger y dónde llevar) y el origen del pago (Web / WeTravel /
-// Agencia), que Diego pidió el 11-dic-2026 para saber en la oficina qué
-// viajes van contra factura. A propósito no lleva chofer/proveedor, neto ni
-// precio: para eso está la tabla de /admin/despacho y la hoja de cada chofer.
+// extras, dónde recoger y dónde llevar), el origen del pago (Web / WeTravel /
+// Agencia) y el precio que pagó el cliente por el viaje, que Diego pidió el
+// 11-dic-2026 para cuadrar en la oficina. A propósito no lleva chofer/proveedor
+// ni neto: para eso está la tabla de /admin/despacho y la hoja de cada chofer.
 //
 // Vive en el grupo (print) y no en (authed) para salir del tema oscuro del
 // panel: se imprime en blanco y negro sobre papel carta. Por eso repite el
@@ -33,6 +33,7 @@ export default async function ImprimirDespachoPage({ searchParams }: { searchPar
   const fecha = /^\d{4}-\d{2}-\d{2}$/.test(sp.fecha || "") ? (sp.fecha as string) : sumarDias(hoyCR(), 1);
   const { tramos, error } = await cargarTramosDia(fecha);
   const pendientes = tramos.filter((t) => t.status !== "approved").length;
+  const totalDia = tramos.reduce((acc, t) => acc + Number(t.it.totalPrice || 0), 0);
   // "sábado 12 de diciembre de 2026" -> solo la primera en mayúscula (con
   // `capitalize` de CSS saldría "Sábado 12 De Diciembre De 2026").
   const largo = fechaLarga(fecha);
@@ -64,6 +65,9 @@ export default async function ImprimirDespachoPage({ searchParams }: { searchPar
               <span className="font-bold text-gray-900">{tramos.length}</span> viaje{tramos.length === 1 ? "" : "s"}
             </div>
             {pendientes > 0 && <div>{pendientes} con pago pendiente</div>}
+            <div>
+              Total <span className="font-bold text-gray-900">${totalDia.toFixed(0)}</span>
+            </div>
           </div>
         </div>
 
@@ -82,7 +86,8 @@ export default async function ImprimirDespachoPage({ searchParams }: { searchPar
                 <th className="py-1.5 pr-3 font-semibold w-[70px]">Hora</th>
                 <th className="py-1.5 pr-3 font-semibold">Reserva · Cliente</th>
                 <th className="py-1.5 pr-3 font-semibold w-[27%]">Recoger en</th>
-                <th className="py-1.5 font-semibold w-[27%]">Llevar a</th>
+                <th className="py-1.5 pr-3 font-semibold w-[27%]">Llevar a</th>
+                <th className="py-1.5 font-semibold text-right w-[60px]">Precio</th>
               </tr>
             </thead>
             <tbody>
@@ -147,12 +152,16 @@ export default async function ImprimirDespachoPage({ searchParams }: { searchPar
                       <div>{it.pickupPlace || it.fromName}</div>
                       <div className="text-gray-500 text-[11px]">{it.fromName}</div>
                     </td>
-                    <td className="py-2">
+                    <td className="py-2 pr-3">
                       <div>{it.dropoffPlace || it.toName}</div>
                       <div className="text-gray-500 text-[11px]">
                         {it.toName}
                         {it.duration ? ` · ${it.duration}` : ""}
                       </div>
+                    </td>
+                    {/* Lo que pagó el cliente por este tramo (venta, no neto). */}
+                    <td className="py-2 text-right font-mono text-sm font-bold whitespace-nowrap">
+                      ${Number(it.totalPrice || 0).toFixed(0)}
                     </td>
                   </tr>
                 );
@@ -162,8 +171,8 @@ export default async function ImprimirDespachoPage({ searchParams }: { searchPar
         )}
 
         <p className="text-[10px] text-gray-500 mt-4">
-          Uso interno. Web = pagado en el sitio (Tilopay, el proveedor factura); WeTravel / Agencia = cobrado fuera del sitio. Sin chofer ni precio a
-          propósito: eso va en la tabla de despacho y en la hoja de servicio de cada chofer.
+          Uso interno. Precio = lo que pagó el cliente por el viaje. Web = pagado en el sitio (Tilopay, el proveedor factura); WeTravel / Agencia =
+          cobrado fuera del sitio. Sin chofer ni neto a propósito: eso va en la tabla de despacho y en la hoja de servicio de cada chofer.
         </p>
       </div>
     </div>
