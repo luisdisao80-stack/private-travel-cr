@@ -7,10 +7,11 @@ import { fechaLarga, hora12, sillasTexto, vueloValido } from "@/lib/hoja-servici
 import ImprimirBarra from "@/components/admin/ImprimirBarra";
 
 // Hoja del día para la oficina: los viajes de una fecha, en orden de hora,
-// SOLO con la información del viaje (hora, reserva, cliente, pasajeros,
-// vehículo, extras, dónde recoger y dónde llevar). A propósito no lleva
-// chofer/proveedor, neto, forma de pago ni precio: para eso está la tabla
-// de /admin/despacho y la hoja de servicio de cada chofer.
+// con la información del viaje (hora, reserva, cliente, pasajeros, vehículo,
+// extras, dónde recoger y dónde llevar) y el origen del pago (Web / WeTravel /
+// Agencia), que Diego pidió el 11-dic-2026 para saber en la oficina qué
+// viajes van contra factura. A propósito no lleva chofer/proveedor, neto ni
+// precio: para eso está la tabla de /admin/despacho y la hoja de cada chofer.
 //
 // Vive en el grupo (print) y no en (authed) para salir del tema oscuro del
 // panel: se imprime en blanco y negro sobre papel carta. Por eso repite el
@@ -95,11 +96,18 @@ export default async function ImprimirDespachoPage({ searchParams }: { searchPar
                   <tr key={t.key} className="border-b border-gray-300 align-top">
                     <td className="py-2 pr-3 whitespace-nowrap">
                       <div className="font-mono text-sm font-bold">{hora12(it.pickupTime || "") || "—"}</div>
-                      {t.status !== "approved" && (
-                        <span className="inline-block mt-0.5 text-[9px] font-bold uppercase tracking-wider px-1 py-px rounded border border-gray-500 text-gray-700">
-                          Pendiente
-                        </span>
-                      )}
+                      {/* Origen del pago: Web (Tilopay, contra factura), WeTravel,
+                          Agencia o Pendiente (sin pagar). Relleno sólido para Web
+                          para que se distinga de un vistazo en blanco y negro. */}
+                      <span
+                        className={`inline-block mt-0.5 text-[9px] font-bold uppercase tracking-wider px-1 py-px rounded border ${
+                          t.pago === "Web"
+                            ? "border-gray-900 bg-gray-900 text-white"
+                            : "border-gray-500 text-gray-700"
+                        }`}
+                      >
+                        {t.pago}
+                      </span>
                     </td>
                     <td className="py-2 pr-3">
                       <div className="font-mono text-[10px] text-gray-500">
@@ -154,7 +162,8 @@ export default async function ImprimirDespachoPage({ searchParams }: { searchPar
         )}
 
         <p className="text-[10px] text-gray-500 mt-4">
-          Uso interno. Sin chofer, pago ni precio a propósito: eso va en la tabla de despacho y en la hoja de servicio de cada chofer.
+          Uso interno. Web = pagado en el sitio (Tilopay, el proveedor factura); WeTravel / Agencia = cobrado fuera del sitio. Sin chofer ni precio a
+          propósito: eso va en la tabla de despacho y en la hoja de servicio de cada chofer.
         </p>
       </div>
     </div>
