@@ -428,3 +428,29 @@ export async function findRouteWithFallback(
   }
   return best?.route ?? null;
 }
+
+/**
+ * Precios actuales de unas rutas concretas, por slug, en una sola consulta.
+ *
+ * Diego 2026-12-13: las landings de aeropuerto tenían los precios escritos a
+ * mano en el código y quedaron viejos (Papagayo $110 cuando ya valía $125,
+ * SJO→Tamarindo $345 cuando valía $380). Con esto las páginas leen la tabla
+ * `routes` al construirse, igual que el cotizador, y un cambio de precio en
+ * Supabase se refleja solo en el próximo build/revalidate.
+ */
+export type RoutePrices = Pick<Route, "slug" | "precio1a6" | "precio7a9" | "precio10a12" | "duracion">;
+
+export async function getRoutePricesBySlugs(slugs: readonly string[]): Promise<Map<string, RoutePrices>> {
+  const out = new Map<string, RoutePrices>();
+  if (slugs.length === 0) return out;
+  const { data, error } = await supabase
+    .from("routes")
+    .select("slug,precio1a6,precio7a9,precio10a12,duracion")
+    .in("slug", [...slugs]);
+  if (error) {
+    console.error("Error fetching route prices:", error);
+    return out;
+  }
+  for (const r of (data ?? []) as RoutePrices[]) if (r.slug) out.set(r.slug, r);
+  return out;
+}

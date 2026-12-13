@@ -19,6 +19,7 @@ import RouteBookingWidget from "@/components/routes/RouteBookingWidget";
 import RouteEditorialSection from "@/components/RouteEditorialSection";
 import { getRouteEditorial } from "@/lib/route-editorial";
 import Price from "@/components/Price";
+import { refreshBudgetTip } from "@/lib/budget-tip";
 
 // Generic auto-FAQs that work for every route. Manual route.faqs land
 // above these (they're more route-specific = higher SEO value).
@@ -107,6 +108,9 @@ export default function RouteDetail({
   basePath,
 }: Props) {
   const points = parsePOI(route.points_of_interest);
+  // El texto guardado trae precios de cuando se generó; se reescribe con el
+  // precio vigente de la ruta (lib/budget-tip.ts).
+  const budgetTip = refreshBudgetTip(route.budget_tip, route);
 
   // Friendly, search-aligned display names ("San Jose Airport" instead of
   // "SJO - Juan Santamaria Int. Airport") for every VISIBLE label + heading
@@ -497,10 +501,10 @@ export default function RouteDetail({
           </section>
         ) : null}
 
-        {route.budget_tip ? (
+        {budgetTip ? (
           <section className="mb-10">
             <h2 className="text-2xl font-bold text-blue-900 mb-4">Budget breakdown</h2>
-            <p className="text-slate-600 leading-relaxed">{route.budget_tip}</p>
+            <p className="text-slate-600 leading-relaxed">{budgetTip}</p>
           </section>
         ) : null}
 

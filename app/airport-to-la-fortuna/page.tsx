@@ -17,6 +17,7 @@ import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { siteConfig } from "@/lib/site-config";
 import { getGoogleReviews } from "@/lib/google-reviews";
+import { getRoutePricesBySlugs } from "@/lib/routes-db";
 
 // SEO target (GSC June 2026):
 //   "private shuttle | private travel costa rica | airport to la fortuna"
@@ -32,10 +33,17 @@ import { getGoogleReviews } from "@/lib/google-reviews";
 // both airports (SJO + LIR) covered, full price + time table for each
 // vehicle tier, FAQ targeting "how to get from" queries.
 
-export const metadata: Metadata = {
-  title: "Airport to La Fortuna (Arenal) — Private Shuttle from $220 | SJO & LIR",
+// "from $X" = el precio más bajo de las dos rutas (SJO y LIR), leído de la
+// tabla `routes` al construir (ver loadPricing).
+export async function generateMetadata(): Promise<Metadata> {
+  const { priceFrom } = await loadPricing();
+  return buildMetadata(priceFrom);
+}
+
+const buildMetadata = (priceFrom: number): Metadata => ({
+  title: `Airport to La Fortuna (Arenal) — Private Shuttle from $${priceFrom} | SJO & LIR`,
   description:
-    "Private shuttle from San José (SJO) or Liberia (LIR) airport to La Fortuna / Arenal Volcano. Door-to-door, 3 h drive, from $220 USD per vehicle. Flight tracking, free child seats, ⭐ 5.0 · 200+ reviews.",
+    `Private shuttle from San José (SJO) or Liberia (LIR) airport to La Fortuna / Arenal Volcano. Door-to-door, 3 h drive, from $${priceFrom} USD per vehicle. Flight tracking, free child seats, ⭐ 5.0 · 200+ reviews.`,
   keywords: [
     "airport to la fortuna",
     "san jose airport to la fortuna",
@@ -50,7 +58,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "/airport-to-la-fortuna" },
   openGraph: {
-    title: "Airport to La Fortuna — Private Shuttle from $220",
+    title: `Airport to La Fortuna — Private Shuttle from $${priceFrom}`,
     description:
       "Private door-to-door shuttle from SJO or LIR airport to La Fortuna / Arenal in 3 hours. Free child seats, flight tracking, ⭐ 5.0 reviews.",
     url: `${siteConfig.siteUrl}/airport-to-la-fortuna`,
@@ -68,31 +76,54 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Airport to La Fortuna — Private Shuttle from $220",
+    title: `Airport to La Fortuna — Private Shuttle from $${priceFrom}`,
     description:
       "Private door-to-door shuttle from SJO or LIR airport to La Fortuna in 3 hours.",
     images: [siteConfig.ogImage],
   },
-};
+});
 
 export const revalidate = 86400;
 
-const VEHICLE_PRICING_SJO = [
-  { vehicle: "Hyundai Staria", pax: "1-5", price: 220 },
-  { vehicle: "Toyota Hiace", pax: "6-9", price: 260 },
-  { vehicle: "Maxus V90", pax: "10-12", price: 320 },
-];
+// Precios por tier leídos de la tabla `routes` (las mismas filas que sirven
+// /private-shuttle/sjo-to-la-fortuna y /lir-to-la-fortuna). Diego 2026-12-13:
+// aquí estaban escritos a mano ($220/$260/$320) y la tabla ya decía
+// $225/$280/$380; la landing contradecía al cotizador. Los valores de
+// respaldo son los vigentes al escribir esto y solo se usan si Supabase no
+// responde en el build.
+const SLUG_SJO = "sjo-to-la-fortuna";
+const SLUG_LIR = "lir-to-la-fortuna";
+const FALLBACK = {
+  [SLUG_SJO]: { precio1a6: 225, precio7a9: 280, precio10a12: 380 },
+  [SLUG_LIR]: { precio1a6: 225, precio7a9: 280, precio10a12: 365 },
+};
 
-const VEHICLE_PRICING_LIR = [
-  { vehicle: "Hyundai Staria", pax: "1-5", price: 225 },
-  { vehicle: "Toyota Hiace", pax: "6-9", price: 265 },
-  { vehicle: "Maxus V90", pax: "10-12", price: 325 },
-];
+type Tier = { vehicle: string; pax: string; price: number };
+type Pricing = { sjo: Tier[]; lir: Tier[]; priceFrom: number };
+type TierPrices = { precio1a6: number | null; precio7a9: number | null; precio10a12: number | null };
+
+function tiers(p: TierPrices, fb: (typeof FALLBACK)[typeof SLUG_SJO]): Tier[] {
+  return [
+    { vehicle: "Hyundai Staria", pax: "1-5", price: p.precio1a6 ?? fb.precio1a6 },
+    { vehicle: "Toyota Hiace", pax: "6-9", price: p.precio7a9 ?? fb.precio7a9 },
+    { vehicle: "Maxus V90", pax: "10-12", price: p.precio10a12 ?? fb.precio10a12 },
+  ];
+}
+
+async function loadPricing(): Promise<Pricing> {
+  const prices = await getRoutePricesBySlugs([SLUG_SJO, SLUG_LIR]);
+  const sjo = tiers(prices.get(SLUG_SJO) ?? FALLBACK[SLUG_SJO], FALLBACK[SLUG_SJO]);
+  const lir = tiers(prices.get(SLUG_LIR) ?? FALLBACK[SLUG_LIR], FALLBACK[SLUG_LIR]);
+  return { sjo, lir, priceFrom: Math.min(sjo[0].price, lir[0].price) };
+}
 
 export default async function AirportToLaFortunaPage() {
-  const google = await getGoogleReviews();
+  const [google, pricing] = await Promise.all([getGoogleReviews(), loadPricing()]);
   const reviewCount = google.count;
   const rating = google.rating;
+  const { sjo, lir } = pricing;
+  const VEHICLE_PRICING_SJO = sjo;
+  const VEHICLE_PRICING_LIR = lir;
 
   return (
     <main className="min-h-screen bg-white text-slate-600">
@@ -121,7 +152,7 @@ export default async function AirportToLaFortunaPage() {
           <p className="text-lg md:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed mb-4">
             Private door-to-door shuttle from <strong className="text-slate-900">SJO</strong> or{" "}
             <strong className="text-slate-900">LIR</strong> airport to La Fortuna / Arenal Volcano.
-            From <strong className="text-orange-600">$220 USD</strong> per vehicle. 3-hour drive.
+            From <strong className="text-orange-600">${pricing.priceFrom} USD</strong> per vehicle. 3-hour drive.
           </p>
 
           <p className="text-sm text-slate-500 max-w-xl mx-auto mb-8">
@@ -461,7 +492,7 @@ export default async function AirportToLaFortunaPage() {
               },
               {
                 q: "How much does a private shuttle from the airport to La Fortuna cost?",
-                a: "From SJO: $220 USD per vehicle for 1-5 passengers (Hyundai Staria), $260 for 6-9 (Toyota Hiace), $320 for 10-12 (Maxus V90). From LIR: $225 / $265 / $325. All prices include taxes, tolls, free child seats, and flight tracking.",
+                a: `From SJO: $${sjo[0].price} USD per vehicle for 1-5 passengers (Hyundai Staria), $${sjo[1].price} for 6-9 (Toyota Hiace), $${sjo[2].price} for 10-12 (Maxus V90). From LIR: $${lir[0].price} / $${lir[1].price} / $${lir[2].price}. All prices include taxes, tolls, free child seats, and flight tracking.`,
               },
               {
                 q: "What if my flight is delayed?",
@@ -473,7 +504,7 @@ export default async function AirportToLaFortunaPage() {
               },
               {
                 q: "What's the cheapest way to get from the airport to La Fortuna?",
-                a: "Cheapest is the public bus ($5 per person, 4.5 h, transfer required in Ciudad Quesada). Next cheapest is a shared shuttle (~$55 per person, 4-5 h). For groups of 3+, a private shuttle ($220 for 1-5 pax) often costs the same as shared shuttles in total but is 1-2 h faster.",
+                a: `Cheapest is the public bus ($5 per person, 4.5 h, transfer required in Ciudad Quesada). Next cheapest is a shared shuttle (~$55 per person, 4-5 h). For groups of 3+, a private shuttle ($${pricing.priceFrom} for 1-5 pax) often costs the same as shared shuttles in total but is 1-2 h faster.`,
               },
               {
                 q: "Can the driver pick us up at any hotel near the airport?",
