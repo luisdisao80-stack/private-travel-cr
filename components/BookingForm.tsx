@@ -35,6 +35,7 @@ import {
   getVehicleForPax,
   getVehicleName,
   MAX_TOTAL_PAX,
+  childSeatsExtraFor,
 } from "@/lib/quote-helpers";
 import { events } from "@/lib/analytics";
 import { getAttribution } from "@/lib/attribution";
@@ -57,6 +58,7 @@ import {
   WHATSAPP_URGENT_URL_ES,
 } from "@/lib/booking-rules";
 import Price from "@/components/Price";
+import ChildSeatPicker from "@/components/ChildSeatPicker";
 
 function generateTimeOptions(): { value: string; label: string }[] {
   const times: { value: string; label: string }[] = [];
@@ -424,8 +426,8 @@ export default function BookingForm({ onBack, hotels = [] }: BookingFormProps) {
             onChange={handleChange("notes")}
             placeholder={
               es
-                ? "¿Algo que debamos saber? Sillas para niños, llegada tarde, etc."
-                : "Anything we should know? Child seats, late arrival, etc."
+                ? "¿Algo que debamos saber? Llegada tarde, equipaje extra, etc."
+                : "Anything we should know? Late arrival, extra luggage, etc."
             }
             rows={3}
             className="w-full rounded-md bg-white border border-slate-300 text-slate-900 px-3 py-2 text-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/40 resize-none"
@@ -656,14 +658,14 @@ export default function BookingForm({ onBack, hotels = [] }: BookingFormProps) {
                   "¿Vuelo atrasado? Lo monitoreamos — tu chofer se ajusta y te espera sin costo extra",
                   "¿Cambio de planes? Cancelación gratis hasta 48 horas antes del viaje",
                   "Con licencia y seguro — transporte turístico certificado por el ICT",
-                  "Sillas para niños gratis · agua y WiFi a bordo · soporte 24/7 por WhatsApp",
+                  "Sillas para niños a pedido · agua y WiFi a bordo · soporte 24/7 por WhatsApp",
                   "Pago seguro — tus datos de tarjeta nunca pasan por nuestros servidores",
                 ]
               : [
                   "Flight delayed? We track it — your driver adjusts and waits at no extra charge",
                   "Change of plans? Free cancellation up to 48 hours before your trip",
                   "Licensed & insured — ICT-certified tourist transport",
-                  "Free child seats · water and WiFi on board · 24/7 WhatsApp support",
+                  "Child seats on request · water and WiFi on board · 24/7 WhatsApp support",
                   "Secure payment — card details never touch our servers",
                 ]
             ).map((item) => (
@@ -869,9 +871,13 @@ function TripConfigCard({
         extraStopHours: next.extraStopHours,
         pickupTime: next.pickupTime,
         passengers: next.passengers,
+        infantSeats: next.infantSeats,
+        convertibleSeats: next.convertibleSeats,
+        boosterSeats: next.boosterSeats,
       }),
     });
   };
+  const seatsExtra = childSeatsExtraFor(item);
 
   // Refs para el efecto de re-cotización: `item` y `onUpdateItem` cambian
   // de identidad en cada render del padre, y meterlos en las dependencias
@@ -928,6 +934,9 @@ function TripConfigCard({
               extraStopHours: latest.extraStopHours,
               pickupTime: latest.pickupTime,
               passengers: totalPax,
+              infantSeats: latest.infantSeats,
+              convertibleSeats: latest.convertibleSeats,
+              boosterSeats: latest.boosterSeats,
             }),
           });
         })
@@ -1256,7 +1265,7 @@ function TripConfigCard({
                     "Servicio puerta a puerta",
                     "Chofer profesional bilingüe",
                     "WiFi a bordo y agua embotellada",
-                    "Sillas para niños gratis a pedido",
+                    "Sillas para niños disponibles ($5–$10 por tramo)",
                     "Seguimiento de vuelo y seguro completo",
                     "Paradas rápidas para baño, snacks o súper",
                   ]
@@ -1265,7 +1274,7 @@ function TripConfigCard({
                     "Door-to-door service",
                     "Bilingual professional driver",
                     "Onboard WiFi & bottled water",
-                    "Free child seats on request",
+                    "Child seats available ($5–$10 per trip)",
                     "Flight tracking & full insurance",
                     "Quick stops for bathroom, snacks or groceries",
                   ]
@@ -1320,6 +1329,27 @@ function TripConfigCard({
             }
           />
         </div>
+      </div>
+
+      {/*
+        Sillas para niños, por tramo. Van acá y no sólo en el cotizador
+        detallado porque la mayoría entra por el buscador de la home o por
+        la página de la ruta, que no preguntan sillas: sin esto el cliente
+        las pedía en "notas" y nadie las cobraba (Diego, 16-dic-2026).
+      */}
+      <div>
+        <div className="text-[10px] text-orange-600 font-bold tracking-[0.18em] uppercase mb-2">
+          {es ? "Sillas para niños" : "Child seats"}
+        </div>
+        <ChildSeatPicker
+          es={es}
+          value={{
+            infantSeats: item.infantSeats ?? 0,
+            convertibleSeats: item.convertibleSeats ?? 0,
+            boosterSeats: item.boosterSeats ?? 0,
+          }}
+          onChange={(n) => applyPatch(n)}
+        />
       </div>
 
       <div className="space-y-3">
@@ -1427,6 +1457,12 @@ function TripConfigCard({
               : "Late-night pickup surcharge (11PM–5AM)"}
           </span>
           <span className="font-semibold">+<Price usd={nightExtra} /></span>
+        </div>
+      ) : null}
+      {seatsExtra > 0 ? (
+        <div className="flex items-center justify-between text-[11px] text-orange-600/90">
+          <span>{es ? "Sillas para niños" : "Child seats"}</span>
+          <span className="font-semibold">+<Price usd={seatsExtra} /></span>
         </div>
       ) : null}
 

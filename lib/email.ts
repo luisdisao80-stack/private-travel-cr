@@ -16,6 +16,7 @@
 
 import { Resend } from "resend";
 import type { CartItem } from "@/lib/CartContext";
+import { childSeatsExtraFor } from "@/lib/quote-helpers";
 import { isFerryRoute, ferryNoticeText } from "@/lib/ferry-routes";
 
 // A tour booking ships through the same email pipeline as a shuttle
@@ -70,7 +71,11 @@ function childSeatsSummary(it: CartItem): string {
       `${it.boosterSeats} booster${it.boosterSeats === 1 ? "" : "s"}`,
     );
   }
-  return parts.join(" + ");
+  if (parts.length === 0) return "";
+  // Desde dic-2026 las sillas se cobran por tramo: el monto va en la
+  // misma línea para que el cliente vea por qué su total trae esos $10.
+  const extra = childSeatsExtraFor(it);
+  return extra > 0 ? `${parts.join(" + ")} (+$${extra})` : parts.join(" + ");
 }
 
 const DEFAULT_FROM = "Private Travel CR <onboarding@resend.dev>";

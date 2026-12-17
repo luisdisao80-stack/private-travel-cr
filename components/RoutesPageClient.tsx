@@ -115,7 +115,7 @@ export default function RoutesPageClient({ routes, hotels = [] }: Props) {
     ? [
         { icon: Shield, label: "Licensed & insured" },
         { icon: Users, label: "Private — just your group" },
-        { icon: Baby, label: "Free child seats" },
+        { icon: Baby, label: "Child seats on request" },
         { icon: Briefcase, label: "Luggage included" },
         { icon: Wifi, label: "Free WiFi" },
         { icon: Zap, label: "Phone chargers" },
@@ -125,7 +125,7 @@ export default function RoutesPageClient({ routes, hotels = [] }: Props) {
     : [
         { icon: Shield, label: "Licenciados y asegurados" },
         { icon: Users, label: "Privado — solo tu grupo" },
-        { icon: Baby, label: "Sillas para niños gratis" },
+        { icon: Baby, label: "Sillas para niños a pedido" },
         { icon: Briefcase, label: "Equipaje incluido" },
         { icon: Wifi, label: "WiFi gratis" },
         { icon: Zap, label: "Cargadores de teléfono" },

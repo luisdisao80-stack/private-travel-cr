@@ -109,7 +109,7 @@ const INCLUDED_FEATURES = [
   { icon: Plane, label: "Flight tracking — driver monitors your flight and adjusts pickup automatically" },
   { icon: MapPin, label: "Door-to-door drop-off at any hotel, Airbnb or address in Costa Rica" },
   { icon: Car, label: "Modern 2024+ vehicle (Hyundai Staria, Toyota Hiace, Maxus V90)" },
-  { icon: Baby, label: "Free child seats (infant, convertible, booster)" },
+  { icon: Baby, label: "Child seats on request (infant, convertible, booster)" },
   { icon: ShieldCheck, label: "Full insurance through INS (Costa Rica's national insurer)" },
   { icon: CreditCard, label: "All taxes and tolls included — no hidden fees" },
   { icon: Users, label: "One flat price per vehicle — same cost for 1 to 5 passengers" },

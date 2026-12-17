@@ -62,7 +62,10 @@ export function formatPrice(usd: number, currency: Currency): string {
 
   if (!Number.isFinite(raw)) return `${meta.symbol}0`;
 
-  if (Math.abs(raw) < 10) {
+  // Montos chicos (< 10) con un decimal, para que €4.6 no se vuelva €5.
+  // Pero un monto redondo se muestra redondo: el booster vale "$5", no
+  // "$5.0" (apareció al empezar a cobrar las sillas, dic-2026).
+  if (Math.abs(raw) < 10 && Math.abs(raw - Math.round(raw)) > 0.005) {
     return `${meta.symbol}${raw.toFixed(1)}`;
   }
   const rounded = Math.round(raw);

@@ -334,7 +334,7 @@ export default function RouteDetail({
               </Link>
             ) : null}
           </div>
-          <p className="text-xs text-slate-500 mb-6">Prices in USD per vehicle. All-inclusive: A/C, WiFi, water, child seats, door-to-door.</p>
+          <p className="text-xs text-slate-500 mb-6">Prices in USD per vehicle. All-inclusive: A/C, WiFi, water, door-to-door. Child seats available for a small fee per trip.</p>
           {/* El "Book Now" grande se lo llevó el widget de arriba: acá
               abajo quedan las dos salidas que el widget NO cubre —el
               formulario largo (VIP, paradas extra, dirección exacta,

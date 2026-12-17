@@ -35,7 +35,7 @@ export const FAQS_EN: FAQ[] = [
   {
     question: "Do you offer child seats?",
     answer:
-      "Yes, we offer infant, convertible, and booster child seats completely free upon request. Let us know the age and number of children traveling when you book and we'll prepare the vehicle with the appropriate seats.",
+      "Yes. Infant, convertible and booster seats are available on request for $10 per seat per trip ($5 for boosters). Just add them when you book and we'll prepare the vehicle with the right seats.",
   },
   {
     question: "How far in advance should I book?",
@@ -70,7 +70,7 @@ export const FAQS_EN: FAQ[] = [
   {
     question: "Are tolls and fees included in the price?",
     answer:
-      "Yes. The price you see is final — it includes the driver, vehicle, fuel, tolls, taxes, water, WiFi, and child seats. No hidden fees. Tips for your driver are always appreciated.",
+      "Yes. The price you see is final — it includes the driver, vehicle, fuel, tolls, taxes, water and WiFi. No hidden fees. Child seats can be added for a small fee per trip. Tips for your driver are always appreciated.",
   },
 ];
 
@@ -103,7 +103,7 @@ export const FAQS_ES: FAQ[] = [
   {
     question: "¿Ofrecen sillas para niños?",
     answer:
-      "Sí, ofrecemos sillas para niños (infante, convertible y booster) completamente gratis bajo solicitud. Solo indícanos al reservar la edad y cantidad de niños que viajarán, y preparamos el vehículo con las sillas apropiadas.",
+      "Sí. Tenemos nido para bebé, silla convertible y booster bajo solicitud por $10 por silla y por tramo ($5 el booster). Solo agrégalas al reservar y preparamos el vehículo con las sillas apropiadas.",
   },
   {
     question: "¿Con cuánto tiempo debo reservar?",
@@ -138,6 +138,6 @@ export const FAQS_ES: FAQ[] = [
   {
     question: "¿Están incluidos los peajes y cargos en el precio?",
     answer:
-      "Sí. El precio que ves es final — incluye chofer, vehículo, combustible, peajes, impuestos, agua, WiFi y sillas para niños. Sin cargos ocultos. Las propinas al chofer siempre se agradecen.",
+      "Sí. El precio que ves es final — incluye chofer, vehículo, combustible, peajes, impuestos, agua y WiFi. Sin cargos ocultos. Las sillas para niños se agregan por un costo pequeño por tramo. Las propinas al chofer siempre se agradecen.",
   },
 ];

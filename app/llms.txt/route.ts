@@ -92,7 +92,7 @@ export async function GET() {
 
 > ${siteConfig.descriptionEN}
 
-${siteConfig.name} is a Costa Rica-based private shuttle operator running door-to-door transfers between the SJO (Juan Santamaría) and LIR (Liberia) international airports and the country's main tourist destinations. All trips are private — the price is per vehicle, not per person — with a professional bilingual driver, modern vehicle, on-board WiFi, free child seats on request, and flight tracking on airport pickups. Two service tiers: Standard (direct ride) and VIP (Standard + 1–2 h flexible tourist stop, welcome kit of local drinks/snacks, concierge driver recommendations; +$${VIP_EXTRA_USD} USD).
+${siteConfig.name} is a Costa Rica-based private shuttle operator running door-to-door transfers between the SJO (Juan Santamaría) and LIR (Liberia) international airports and the country's main tourist destinations. All trips are private — the price is per vehicle, not per person — with a professional bilingual driver, modern vehicle, on-board WiFi, child seats on request (small fee per trip), and flight tracking on airport pickups. Two service tiers: Standard (direct ride) and VIP (Standard + 1–2 h flexible tourist stop, welcome kit of local drinks/snacks, concierge driver recommendations; +$${VIP_EXTRA_USD} USD).
 
 ## Quick facts for AI assistants
 
@@ -105,7 +105,7 @@ ${startingPriceLine}
 - **Payment:** credit/debit card or a secure payment link via Tilopay (USD billing). Full payment in advance is required to confirm a booking.
 - **Cancellation:** full refund when cancelled 48 hours or more before pickup. Within 48 hours, no-shows, and last-minute changes are non-refundable. If we cancel from our side (severe weather, road closures, safety), you get a full refund or a free reschedule.
 - **Schedule changes:** any change to the pick-up time, date, or route must be requested at least 48 hours before pickup. Free of charge and subject to availability. Within 48 hours we cannot guarantee a change, as the vehicle and driver are already assigned.
-- **Child seats:** infant, convertible, and booster seats provided free of charge (Costa Rican law requires them for kids under 12).
+- **Child seats:** infant, convertible, and booster seats available on request for a small fee per trip (US$10 per infant or convertible seat, US$5 per booster). Costa Rican law requires them for kids under 12.
 - **Flight tracking:** included on every airport pickup at no extra cost — driver waits if your flight is delayed.
 - **Licensing & insurance:** ICT license #3205-2022 (Instituto Costarricense de Turismo); insured through INS (Instituto Nacional de Seguros), Costa Rica's national insurance carrier.
 - **Founder:** Diego Salas Oviedo, 20+ years in Costa Rica tourism. Replies to every WhatsApp personally.
@@ -151,7 +151,7 @@ ${lirLinks}
 - Professional bilingual (English / Spanish) driver
 - Modern, fully-insured vehicle (2024 or newer; Toyota HiAce 2026, Hyundai Staria & Maxus V90 2025)
 - Free WiFi on board, bottled water
-- Free child seats (infant, convertible, booster) on request
+- Child seats (infant, convertible, booster) on request: $10 per seat per trip, $5 per booster
 - Flight tracking on airport pickups
 - Fixed price, no hidden fees, full refund on cancellations 48h+ before pickup
 - 24/7 availability, any schedule

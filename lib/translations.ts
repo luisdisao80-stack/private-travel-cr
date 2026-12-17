@@ -260,7 +260,7 @@ export const translations = {
       destinationPlaceholder: "Where are you going?",
       passengers: "Passengers",
       childrenLabel: "Children under 12",
-      childrenHint: "Free car seats included",
+      childrenHint: "Car seats available ($5–$10 per trip)",
       date: "Travel date",
       serviceType: "Service type",
       standardLabel: "Standard",
@@ -440,7 +440,7 @@ export const translations = {
         {
           question: "Do you offer child seats?",
           answer:
-            "Yes, we offer completely free child seats upon request. Just tell us when booking the age and number of children traveling, and we prepare the vehicle with the appropriate seats. Your family's safety is our priority.",
+            "Yes. Infant, convertible and booster seats are available on request for $10 per seat per trip ($5 for boosters). Just add them when you book and we prepare the vehicle with the appropriate seats. Your family's safety is our priority.",
         },
         {
           question: "How far in advance should I book?",
@@ -915,7 +915,7 @@ export const translations = {
       destinationPlaceholder: "¿A dónde vas?",
       passengers: "Pasajeros",
       childrenLabel: "Niños menores de 12",
-      childrenHint: "Sillas de auto gratis incluidas",
+      childrenHint: "Sillas de auto disponibles ($5–$10 por tramo)",
       date: "Fecha de viaje",
       serviceType: "Tipo de servicio",
       standardLabel: "Standard",
@@ -1092,7 +1092,7 @@ export const translations = {
         {
           question: "¿Ofrecen sillas para niños?",
           answer:
-            "Sí, ofrecemos sillas para niños completamente gratis bajo solicitud. Solo indícanos al reservar la edad y cantidad de niños que viajarán, y preparamos el vehículo con las sillas apropiadas. La seguridad de tu familia es nuestra prioridad.",
+            "Sí. Tenemos nido para bebé, silla convertible y booster bajo solicitud por $10 por silla y por tramo ($5 el booster). Solo agrégalas al reservar y preparamos el vehículo con las sillas apropiadas. La seguridad de tu familia es nuestra prioridad.",
         },
         {
           question: "¿Con cuánto tiempo debo reservar?",

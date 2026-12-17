@@ -132,7 +132,7 @@ const INCLUDED_FEATURES = [
   { icon: Car, label: "Modern 2024+ vehicle (Hyundai Staria, Toyota Hiace, Maxus V90)" },
   { icon: MapPin, label: "Door-to-door pickup and drop-off (any hotel, Airbnb, address)" },
   { icon: Plane, label: "Flight tracking on airport pickups — driver waits if delayed" },
-  { icon: Baby, label: "Free child seats (infant, convertible, booster)" },
+  { icon: Baby, label: "Child seats on request (infant, convertible, booster)" },
   { icon: ShieldCheck, label: "Full insurance through INS (Costa Rica's national insurer)" },
   { icon: CreditCard, label: "All taxes and tolls included — no hidden fees" },
 ];
@@ -187,7 +187,7 @@ const FAQS = [
   },
   {
     q: "What's included in a private transfer?",
-    a: "Every private transfer includes door-to-door pickup, a professional bilingual driver, a modern vehicle (2024 or newer), flight tracking on airport pickups, free child seats (infant, convertible, booster), bottled water, on-board WiFi, all tolls and taxes. No hidden fees.",
+    a: "Every private transfer includes door-to-door pickup, a professional bilingual driver, a modern vehicle (2024 or newer), flight tracking on airport pickups, bottled water, on-board WiFi, all tolls and taxes. No hidden fees. Child seats (infant, convertible, booster) can be added for $10 per seat per trip ($5 for boosters).",
   },
   {
     q: "Can I hire the same private driver for a full day or several days?",

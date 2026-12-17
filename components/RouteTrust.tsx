@@ -33,8 +33,8 @@ const badges = [
   },
   {
     Icon: Baby,
-    title: "Free child seats",
-    sub: "Infant and booster seats on request, at no extra charge.",
+    title: "Child seats on request",
+    sub: "Infant, convertible and booster seats, $5–$10 per seat per trip.",
   },
   {
     Icon: Car,

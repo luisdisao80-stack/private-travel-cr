@@ -52,7 +52,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Private Transportation in Costa Rica from $125 | Private Travel CR",
     description:
-      "Door-to-door private transfers and shuttles across Costa Rica from $125 per vehicle. Bilingual drivers, flight tracking, free child seats. ⭐ 5.0 · 200+ reviews.",
+      "Door-to-door private transfers and shuttles across Costa Rica from $125 per vehicle. Bilingual drivers, flight tracking, child seats on request. ⭐ 5.0 · 200+ reviews.",
     url: siteConfig.siteUrl,
     siteName: siteConfig.name,
     locale: "en_US",

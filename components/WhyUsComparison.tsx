@@ -57,8 +57,8 @@ const ROWS: Row[] = [
   },
   {
     feature: {
-      en: "Free child seats",
-      es: "Sillas para niños gratis",
+      en: "Child seats available",
+      es: "Sillas para niños disponibles",
     },
     shuttle: { kind: "yes" },
     rental: { kind: "no", note: "$10 / day extra" },
@@ -250,8 +250,8 @@ export default function WhyUsComparison() {
         {/* Closing note */}
         <p className="reveal reveal-d3 text-center text-slate-500 text-xs mt-6 max-w-2xl mx-auto">
           {lang === "en"
-            ? "All-inclusive pricing means no surprises: insurance, fuel, tolls, water, WiFi and child seats are always included."
-            : "Precio todo-incluido: seguro, combustible, peajes, agua, WiFi y sillas para niños siempre van incluidas."}
+            ? "All-inclusive pricing means no surprises: insurance, fuel, tolls, water and WiFi are always included. Child seats can be added for a small fee."
+            : "Precio todo-incluido: seguro, combustible, peajes, agua y WiFi siempre van incluidos. Las sillas para niños se agregan por un costo pequeño."}
         </p>
 
         {/* Trust indicators (relocated from the removed BenefitsSection

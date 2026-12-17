@@ -64,7 +64,7 @@ function format12h(time?: string): string {
 const INCLUDED_EN = [
   { icon: Shield, label: "Licensed & insured" },
   { icon: Wifi, label: "Free WiFi" },
-  { icon: Baby, label: "Free child seats" },
+  { icon: Baby, label: "Child seats on request" },
   { icon: Briefcase, label: "Luggage included" },
   { icon: Coffee, label: "Complimentary water" },
   { icon: CheckCircle2, label: "No hidden fees" },
@@ -73,7 +73,7 @@ const INCLUDED_EN = [
 const INCLUDED_ES = [
   { icon: Shield, label: "Con licencia y seguro" },
   { icon: Wifi, label: "WiFi gratis" },
-  { icon: Baby, label: "Sillas para niños sin costo" },
+  { icon: Baby, label: "Sillas para niños a pedido" },
   { icon: Briefcase, label: "Equipaje incluido" },
   { icon: Coffee, label: "Agua de cortesía" },
   { icon: CheckCircle2, label: "Sin cargos ocultos" },
