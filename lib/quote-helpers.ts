@@ -46,6 +46,33 @@ export function nightSurchargeFor(pickupTime: string | null | undefined): number
 // UNA sola fuente de verdad o las dos pantallas se desincronizan.
 export const EXTRA_STOP_PRICE_USD = 35;
 
+// Sillas para niños (Diego, 2026-12-16): SE COBRAN, por silla y por tramo.
+// Antes el cotizador las regalaba ("Child Seats (FREE)"). Nido y silla
+// convertible $10, booster $5. Una sola tabla: la lee el selector
+// (ChildSeatPicker), computeTripTotal() y el correo de confirmación.
+export const CHILD_SEAT_PRICES_USD = {
+  infant: 10,
+  convertible: 10,
+  booster: 5,
+} as const;
+
+export type ChildSeatCountsInput = {
+  infantSeats?: number | null;
+  convertibleSeats?: number | null;
+  boosterSeats?: number | null;
+};
+
+export function childSeatsExtraFor(c: ChildSeatCountsInput | null | undefined): number {
+  if (!c) return 0;
+  const n = (v: number | null | undefined) =>
+    typeof v === "number" && v > 0 ? Math.floor(v) : 0;
+  return (
+    n(c.infantSeats) * CHILD_SEAT_PRICES_USD.infant +
+    n(c.convertibleSeats) * CHILD_SEAT_PRICES_USD.convertible +
+    n(c.boosterSeats) * CHILD_SEAT_PRICES_USD.booster
+  );
+}
+
 // Grupo máximo que despachamos por la web. Arriba de eso Diego cotiza a
 // mano por WhatsApp (hacen falta 2+ vehículos).
 //
@@ -128,12 +155,17 @@ export function computeTripTotal(input: {
   pickupTime?: string | null;
   // Sin pasajeros se asume grupo chico (extra VIP de $80), igual que antes.
   passengers?: number | null;
+  // Sillas para niños, cobradas por tramo (ver CHILD_SEAT_PRICES_USD).
+  infantSeats?: number | null;
+  convertibleSeats?: number | null;
+  boosterSeats?: number | null;
 }): number {
   const { basePrice, serviceType, extraStopHours, pickupTime, passengers } = input;
   const vipExtra = serviceType === "vip" ? vipExtraFor(passengers) : 0;
   const stopsExtra = (extraStopHours || 0) * EXTRA_STOP_PRICE_USD;
   const nightExtra = basePrice > 0 ? nightSurchargeFor(pickupTime) : 0;
-  return basePrice + vipExtra + stopsExtra + nightExtra;
+  const seatsExtra = childSeatsExtraFor(input);
+  return basePrice + vipExtra + stopsExtra + nightExtra + seatsExtra;
 }
 
 // Tramo de precio al que cae un grupo. Los mismos cortes que usa

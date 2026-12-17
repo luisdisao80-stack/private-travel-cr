@@ -52,7 +52,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Airport to La Fortuna — Private Shuttle from $220",
     description:
-      "Private door-to-door shuttle from SJO or LIR airport to La Fortuna / Arenal in 3 hours. Free child seats, flight tracking, ⭐ 5.0 reviews.",
+      "Private door-to-door shuttle from SJO or LIR airport to La Fortuna / Arenal in 3 hours. Child seats on request, flight tracking, ⭐ 5.0 reviews.",
     url: `${siteConfig.siteUrl}/airport-to-la-fortuna`,
     siteName: siteConfig.name,
     type: "website",
@@ -126,7 +126,7 @@ export default async function AirportToLaFortunaPage() {
 
           <p className="text-sm text-slate-500 max-w-xl mx-auto mb-8">
             ⭐ {rating.toFixed(1)} · {reviewCount}+ Google reviews · ICT licensed · Flight
-            tracking included · Free child seats
+            tracking included · Child seats on request
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -356,7 +356,7 @@ export default async function AirportToLaFortunaPage() {
               { icon: Plane, label: "Meet & greet at the airport arrivals curb" },
               { icon: Clock, label: "Flight tracking — driver waits if your flight is delayed" },
               { icon: MapPin, label: "Door-to-door drop-off at your La Fortuna hotel" },
-              { icon: Baby, label: "Free child seats (infant, convertible, booster)" },
+              { icon: Baby, label: "Child seats on request (infant, convertible, booster)" },
               { icon: ShieldCheck, label: "Full insurance through INS" },
               { icon: Check, label: "All tolls and taxes — no hidden fees" },
             ].map(({ icon: Icon, label }) => (
@@ -481,7 +481,7 @@ export default async function AirportToLaFortunaPage() {
               },
               {
                 q: "Do you provide child seats for the drive?",
-                a: "Yes — infant (0-2 years, rear-facing), convertible (2-4 years), and booster (4-8 years) are all available at no charge. Costa Rican law requires child seats for kids under 12.",
+                a: "Yes — infant (0-13 kg, rear-facing), convertible (9-18 kg) and booster (15-36 kg) seats are available on request for $10 per seat per trip ($5 for boosters). Just add them when you book. Costa Rican law requires child seats for kids under 12.",
               },
             ].map((f) => (
               <details

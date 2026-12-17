@@ -14,7 +14,7 @@ import {
 } from "@/lib/booking-rules";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { findRouteWithFallback } from "@/lib/routes-db";
-import { getPriceForGroupSize } from "@/lib/quote-helpers";
+import { getPriceForGroupSize, childSeatsExtraFor } from "@/lib/quote-helpers";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -388,6 +388,24 @@ export async function POST(req: NextRequest) {
           it.basePrice = serverBase;
           it.totalPrice = serverBase + extras;
         }
+      }
+      // Sillas para niños: desde dic-2026 se cobran por tramo. Si una
+      // pestaña abierta desde antes del cambio (o un request armado a mano)
+      // trae sillas pero su total no las incluye, se suman acá. Sólo se
+      // sube el total, nunca se baja: VIP, nocturno y paradas ya vienen
+      // dentro de it.totalPrice.
+      const seatsExtra = childSeatsExtraFor(it);
+      const baseForSeats =
+        typeof it.basePrice === "number" && it.basePrice > 0 ? it.basePrice : 0;
+      if (
+        seatsExtra > 0 &&
+        baseForSeats > 0 &&
+        it.totalPrice < baseForSeats + seatsExtra - 0.01
+      ) {
+        console.warn(
+          `[payment/start] child seats not charged by client: total=$${it.totalPrice} base=$${baseForSeats} seats=$${seatsExtra}`,
+        );
+        it.totalPrice = baseForSeats + seatsExtra;
       }
       repricedTotal += it.totalPrice;
       repriced.push(it);

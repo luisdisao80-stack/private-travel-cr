@@ -73,7 +73,7 @@ const ROUTE_EDITORIAL: Record<string, RouteEditorial> = {
         cost: "{p1} per vehicle",
         time: "About 3 hours straight through",
         details:
-          "**Door-to-door from the airport to your hotel or Airbnb in La Fortuna.** Your driver meets you at arrivals with a sign, loads the luggage and drives you straight there in a private vehicle (a Hyundai Staria or a similar modern van, sized to your group). Free child seats, bottled water and flight tracking are included, and quick stops for restrooms or groceries are free along the way.",
+          "**Door-to-door from the airport to your hotel or Airbnb in La Fortuna.** Your driver meets you at arrivals with a sign, loads the luggage and drives you straight there in a private vehicle (a Hyundai Staria or a similar modern van, sized to your group). Child seats on request, bottled water and flight tracking are included, and quick stops for restrooms or groceries are free along the way.",
         pros: "Fastest door-to-door option, no luggage hassle, you set the departure time, comfortable when you land jet-lagged.",
         cons: "The most expensive option for a solo traveler. For 2 or more people it quickly becomes the best value.",
         bestFor: "Couples, families, groups of 4+, anyone landing late or travelling with kids.",
@@ -162,7 +162,7 @@ const ROUTE_EDITORIAL: Record<string, RouteEditorial> = {
         cost: "{p1} per vehicle",
         time: "3 to 3.5 hours door-to-door",
         details:
-          "**From your La Fortuna hotel to your Monteverde hotel in one private vehicle.** We drive around the lake on Route 142, paved most of the way with a stretch of well-graded gravel near the end. Stops on request — many travelers ask for the Tronadora viewpoint over the lake. Free child seats, bottled water and quick stops included.",
+          "**From your La Fortuna hotel to your Monteverde hotel in one private vehicle.** We drive around the lake on Route 142, paved most of the way with a stretch of well-graded gravel near the end. Stops on request — many travelers ask for the Tronadora viewpoint over the lake. Child seats on request, bottled water and quick stops included.",
         pros: "Door-to-door, no fixed schedule, no luggage juggling, private vehicle, you choose the departure time.",
         cons: "The most expensive option if you travel alone.",
         bestFor: "Families, groups of 3+, anyone with significant luggage, travelers who want flexibility on departure time.",
@@ -230,7 +230,7 @@ const ROUTE_EDITORIAL: Record<string, RouteEditorial> = {
         cost: "{p1} per vehicle",
         time: "About 1h15 direct",
         details:
-          "**Door-to-door from LIR to your hotel, villa or Airbnb in Tamarindo.** Your driver waits outside arrivals with your name on a sign, loads the luggage and drives you straight there. Free child seats on request, bottled water, and we track your flight in case it is delayed.",
+          "**Door-to-door from LIR to your hotel, villa or Airbnb in Tamarindo.** Your driver waits outside arrivals with your name on a sign, loads the luggage and drives you straight there. Child seats on request, bottled water, and we track your flight in case it is delayed.",
         pros: "Fastest, door-to-door, no waiting around with luggage in the Guanacaste heat (30 °C and up in the dry season). The easiest option with kids.",
         cons: "Pricier per person if you travel solo or as a couple.",
         bestFor: "Families, couples who want a stress-free start, groups of 4+.",

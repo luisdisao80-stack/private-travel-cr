@@ -137,7 +137,7 @@ Santa Teresa, Nosara, Puerto Viejo and the Papagayo Peninsula.
 
 Every trip is **private** — the price is per vehicle, not per person — and
 includes a professional bilingual driver, modern vehicle (2024 or newer — Toyota HiAce 2026, Hyundai Staria & Maxus V90 2025),
-on-board WiFi, bottled water, free child seats on request, flight tracking
+on-board WiFi, bottled water, child seats on request (small fee per trip), flight tracking
 on airport pickups, tolls and taxes, with no hidden fees.
 
 The company maintains a 5.0★ rating on Google with ${biz.rating.googleReviews}+
@@ -161,7 +161,7 @@ reviews and is a TripAdvisor Travelers' Choice 2025 award winner.
 - Professional bilingual (EN/ES) driver
 - Modern, fully-insured vehicle (2024 or newer; Toyota HiAce 2026, Hyundai Staria & Maxus V90 2025)
 - Free WiFi on board, bottled water
-- Free child seats (infant, convertible, booster) on request
+- Child seats (infant, convertible, booster) on request: $10 per seat per trip, $5 per booster
 - Flight tracking on airport pickups — driver adjusts automatically if your flight is late
 - All tolls and taxes included
 - Short stops (restroom, photos, coffee) at no extra cost

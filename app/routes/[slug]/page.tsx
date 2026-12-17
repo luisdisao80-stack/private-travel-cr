@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // route.journey_description — that prose renders on-page but as a SERP
   // snippet it buries the price/rating hooks that drive CTR. See the same
   // regression fix note in app/private-shuttle/[slug]/page.tsx (2026-08-08).
-  const description = `Private shuttle from ${originName}${originCode} to ${destName}${destCode} from $${route.precio1a6} USD. Door-to-door, bilingual driver, free child seats, flight tracking. ⭐ 5.0 · 200+ reviews.`;
+  const description = `Private shuttle from ${originName}${originCode} to ${destName}${destCode} from $${route.precio1a6} USD. Door-to-door, bilingual driver, flight tracking, child seats on request. ⭐ 5.0 · 200+ reviews.`;
 
   return {
     title,

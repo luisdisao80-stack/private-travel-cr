@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   // SERP query phrasing to lift CTR closer to the 3-5% industry baseline.
   title: "Costa Rica Private Transfers — 1,200+ Routes from $125",
   description:
-    "All private transportation routes in Costa Rica. From $125 — SJO/LIR airport transfers to La Fortuna, Tamarindo, Manuel Antonio, Monteverde. Door-to-door, free child seats, ⭐ 5.0 · 200+ Google reviews.",
+    "All private transportation routes in Costa Rica. From $125 — SJO/LIR airport transfers to La Fortuna, Tamarindo, Manuel Antonio, Monteverde. Door-to-door, child seats on request, ⭐ 5.0 · 200+ Google reviews.",
   keywords: [
     "Costa Rica private transportation",
     "Costa Rica private transfers",
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Costa Rica Private Transfers — 1,200+ Routes from $125",
     description:
-      "Door-to-door private transportation across Costa Rica. Instant quote, fixed 2026 prices, free child seats.",
+      "Door-to-door private transportation across Costa Rica. Instant quote, fixed 2026 prices, child seats on request.",
     url: "/routes",
     type: "website",
     images: [

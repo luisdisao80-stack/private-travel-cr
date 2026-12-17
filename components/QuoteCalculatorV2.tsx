@@ -13,6 +13,7 @@ import {
   getVehicleName,
   formatDuration,
   flightInfoNeeded,
+  childSeatsExtraFor,
 } from "@/lib/quote-helpers";
 import { useCart } from "@/lib/CartContext";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -20,6 +21,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import LocationInput from "@/components/LocationInput";
 import HotelAddressAutocomplete from "@/components/HotelAddressAutocomplete";
 import Price from "@/components/Price";
+import ChildSeatPicker from "@/components/ChildSeatPicker";
 import {
   MIN_LEAD_TIME_HOURS,
   WHATSAPP_URGENT_URL_EN,
@@ -309,7 +311,11 @@ export default function QuoteCalculatorV2({
     extraStopHours: extraStops,
     pickupTime: travelTime,
     passengers: totalPax || 1,
+    infantSeats,
+    convertibleSeats,
+    boosterSeats,
   });
+  const seatsExtra = childSeatsExtraFor({ infantSeats, convertibleSeats, boosterSeats });
   const vehicle = getVehicleForPax(totalPax || 1);
   // Solo pedimos vuelo cuando la RECOGIDA es en el aeropuerto. Si la ruta
   // sale de la zona del aeropuerto pero recogen en un hotel (ej. Marriott
@@ -340,7 +346,7 @@ export default function QuoteCalculatorV2({
         if (infantSeats > 0) seats.push(infantSeats + " infant");
         if (convertibleSeats > 0) seats.push(convertibleSeats + " convertible");
         if (boosterSeats > 0) seats.push(boosterSeats + " booster");
-        lines.push("Child seats: " + seats.join(", "));
+        lines.push("Child seats: " + seats.join(", ") + " (+$" + seatsExtra + ")");
       }
       lines.push("");
       lines.push("Total: $" + totalPrice + " USD");
@@ -668,31 +674,17 @@ export default function QuoteCalculatorV2({
       <div className="mb-5">
         <label className="flex items-center gap-2 text-sm text-blue-900 font-semibold mb-2">
           <Baby size={16} className="text-orange-600" />
-          <span>{es ? "Sillas para niños (GRATIS)" : "Child Seats (FREE)"}</span>
+          <span>{es ? "Sillas para niños" : "Child seats"}</span>
         </label>
-        <div className="grid grid-cols-3 gap-2">
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
-            <div className="text-xs text-slate-500 mb-1">{es ? "Bebé" : "Infant"}</div>
-            <div className="text-xs text-slate-500 mb-2">{es ? "0-12 meses" : "0-12 months"}</div>
-            <select value={infantSeats} onChange={(e) => setInfantSeats(parseInt(e.target.value))} className="w-full bg-white border border-slate-300 text-slate-900 rounded px-2 py-1 text-sm">
-              <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option>
-            </select>
-          </div>
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
-            <div className="text-xs text-slate-500 mb-1">{es ? "Convertible" : "Convertible"}</div>
-            <div className="text-xs text-slate-500 mb-2">{es ? "1-4 años" : "1-4 years"}</div>
-            <select value={convertibleSeats} onChange={(e) => setConvertibleSeats(parseInt(e.target.value))} className="w-full bg-white border border-slate-300 text-slate-900 rounded px-2 py-1 text-sm">
-              <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option>
-            </select>
-          </div>
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
-            <div className="text-xs text-slate-500 mb-1">{es ? "Butaca" : "Booster"}</div>
-            <div className="text-xs text-slate-500 mb-2">{es ? "4-12 años" : "4-12 years"}</div>
-            <select value={boosterSeats} onChange={(e) => setBoosterSeats(parseInt(e.target.value))} className="w-full bg-white border border-slate-300 text-slate-900 rounded px-2 py-1 text-sm">
-              <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option>
-            </select>
-          </div>
-        </div>
+        <ChildSeatPicker
+          es={es}
+          value={{ infantSeats, convertibleSeats, boosterSeats }}
+          onChange={(n) => {
+            setInfantSeats(n.infantSeats);
+            setConvertibleSeats(n.convertibleSeats);
+            setBoosterSeats(n.boosterSeats);
+          }}
+        />
       </div>
 
       <div className="mb-6">
@@ -760,7 +752,7 @@ export default function QuoteCalculatorV2({
                       "Servicio privado, puerta a puerta",
                       "Chofer profesional bilingüe",
                       "WiFi a bordo y agua embotellada",
-                      "Sillas para niños sin costo, si las pedís",
+                      "Sillas para niños disponibles ($5–$10 por tramo)",
                       "Seguimiento de vuelo y seguro completo",
                       "Paradas rápidas para baño, snacks o súper",
                       "Solo tu grupo, sin otros pasajeros",
@@ -769,7 +761,7 @@ export default function QuoteCalculatorV2({
                       "Private door-to-door service",
                       "Bilingual professional driver",
                       "Onboard WiFi & bottled water",
-                      "Free child seats on request",
+                      "Child seats available ($5–$10 per trip)",
                       "Flight tracking & full insurance",
                       "Quick stops for bathroom, snacks or groceries",
                       "Just your group — no other passengers",
