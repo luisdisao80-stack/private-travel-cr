@@ -1114,6 +1114,16 @@ export async function sendPaymentRequestEmail(data: {
   items: BookingItem[];
   payUrl: string;
   expiresAt: Date;
+  /**
+   * "request" (default): cotización que Diego armó en /admin/create-quote.
+   * "retry": el cliente intentó pagar en la web y el banco rechazó la
+   * tarjeta (caso Nima Momenin, 3 intentos el 17-dic-2026). Mismo correo
+   * pero con el título / intro de "tu pago no pasó" y, si Diego lo pasa,
+   * un segundo botón con un link alterno (WeTravel) para cuando el banco
+   * de EE. UU. bloquea el cobro por Tilopay.
+   */
+  variant?: "request" | "retry";
+  altPayUrl?: string;
 }): Promise<void> {
   const resend = client();
   if (!resend) {
@@ -1126,6 +1136,15 @@ export async function sendPaymentRequestEmail(data: {
 
   const firstName = data.customerName.split(" ")[0] || "friend";
   const totalStr = `$${data.totalUsd.toFixed(2)} USD`;
+  const retry = data.variant === "retry";
+  const title = retry ? "Your payment didn't go through" : "Complete your booking";
+  const intro = retry
+    ? `Hi ${escapeHtml(firstName)}, we saw that the card payment for your booking didn't go through. This usually happens when the bank blocks an international charge. Your trip details are saved: you can try again with the secure link below, call your bank to authorize the charge, or reply to this email and we'll help you right away.`
+    : `Hi ${escapeHtml(firstName)}, Diego from Private Travel CR prepared this booking for you. One click below to confirm and pay.`;
+  const ctaLabel = retry ? "Try the payment again →" : "Pay now &amp; confirm booking →";
+  const altButton = data.altPayUrl
+    ? `<div style="margin-top:14px;"><a href="${escapeHtml(data.altPayUrl)}" style="display:inline-block;background:#ffffff;color:#1e3a8a;font-weight:800;font-size:14px;text-decoration:none;padding:12px 24px;border-radius:12px;border:2px solid #1e3a8a;">Pay with our alternative link (card or bank transfer) →</a><div style="font-size:11px;color:#6b7280;margin-top:8px;">Use this one if your bank keeps declining the first link.</div></div>`
+    : "";
 
   // Expiry rendered in a warm short form, e.g. "Wed Jul 2, 6:30 PM CST".
   // We show it inline so the customer sees the urgency without doing
@@ -1152,7 +1171,7 @@ export async function sendPaymentRequestEmail(data: {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Complete your Costa Rica booking</title>
+  <title>${title}</title>
   <meta name="color-scheme" content="only light" />
   <meta name="supported-color-schemes" content="only light" />
   <style>
@@ -1187,8 +1206,8 @@ export async function sendPaymentRequestEmail(data: {
                 <img src="https://www.privatetravelcr.com/logo-ptcr.svg" alt="Private Travel Costa Rica" width="180" height="78" style="display:block;margin:0 auto 4px auto;width:180px;height:auto;border:0;" />
               </a>
               <div class="ptcr-navy" style="font-size:11px;color:#1e3a8a;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;margin-top:4px;">Private Travel CR</div>
-              <h1 class="ptcr-heading" style="margin:14px 0 0 0;font-size:24px;color:#111827;font-weight:800;">Complete your booking</h1>
-              <p class="ptcr-body" style="margin:10px 0 0 0;font-size:14px;color:#374151;line-height:1.5;">Hi ${escapeHtml(firstName)}, Diego from Private Travel CR prepared this booking for you. One click below to confirm and pay.</p>
+              <h1 class="ptcr-heading" style="margin:14px 0 0 0;font-size:24px;color:#111827;font-weight:800;">${title}</h1>
+              <p class="ptcr-body" style="margin:10px 0 0 0;font-size:14px;color:#374151;line-height:1.5;">${intro}</p>
             </td>
           </tr>
           <tr>
@@ -1198,8 +1217,9 @@ export async function sendPaymentRequestEmail(data: {
                   <td style="padding:20px;text-align:center;">
                     <div style="font-size:12px;color:#c2410c;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;">Amount to pay</div>
                     <div style="font-size:32px;color:#7c2d12;font-weight:800;margin:6px 0 14px 0;">${totalStr}</div>
-                    <a href="${escapeHtml(data.payUrl)}" style="display:inline-block;background:#16a34a;color:#ffffff;font-weight:800;font-size:16px;text-decoration:none;padding:16px 32px;border-radius:12px;letter-spacing:0.02em;">Pay now &amp; confirm booking →</a>
+                    <a href="${escapeHtml(data.payUrl)}" style="display:inline-block;background:#16a34a;color:#ffffff;font-weight:800;font-size:16px;text-decoration:none;padding:16px 32px;border-radius:12px;letter-spacing:0.02em;">${ctaLabel}</a>
                     <div style="font-size:11px;color:#6b7280;margin-top:12px;">Secure payment via Tilopay · Link expires ${escapeHtml(expiresStr)}</div>
+                    ${altButton}
                   </td>
                 </tr>
               </table>
@@ -1246,7 +1266,9 @@ export async function sendPaymentRequestEmail(data: {
     const res = await resend.emails.send({
       from,
       to: data.customerEmail,
-      subject: `Complete your Costa Rica booking · ${data.orderNumber} · ${totalStr}`,
+      subject: retry
+        ? `Your payment didn't go through · ${data.orderNumber} · ${totalStr} · new link inside`
+        : `Complete your Costa Rica booking · ${data.orderNumber} · ${totalStr}`,
       html,
       replyTo: businessReplyTo,
     });
@@ -1255,5 +1277,73 @@ export async function sendPaymentRequestEmail(data: {
     }
   } catch (e) {
     console.error("[email] payment-request send threw:", e);
+  }
+}
+
+/**
+ * Aviso interno "⚠️ Pago rechazado": lo dispara el callback de Tilopay
+ * cuando una reserva web queda en "rejected". Hasta dic-2026 un cliente
+ * podía intentar pagar tres veces (Nima Momenin, PTCR-2604/05/06) y Diego
+ * no se enteraba hasta revisar el admin. Con esto le llega un correo por
+ * intento con los datos del cliente y el botón para mandarle el link de
+ * pago desde /admin/<orden>.
+ */
+export async function sendPaymentFailedInternalEmail(data: {
+  orderNumber: string;
+  customerName: string;
+  customerEmail: string | null;
+  customerPhone: string | null;
+  totalUsd: number;
+  reason: string;
+  attempts: number;
+  adminUrl: string;
+  routeSummary: string;
+}): Promise<void> {
+  const resend = client();
+  if (!resend) {
+    console.warn("[email] RESEND_API_KEY not set — skipping payment-failed internal email");
+    return;
+  }
+  const from = process.env.EMAIL_FROM || DEFAULT_FROM;
+  const to = getBusinessRecipients();
+  const totalStr = `$${data.totalUsd.toFixed(2)} USD`;
+  const phoneDigits = (data.customerPhone || "").replace(/[^0-9]/g, "");
+  const waHref = phoneDigits ? `https://wa.me/${phoneDigits}` : "";
+  const attemptsLabel =
+    data.attempts > 1 ? `Intento n.º ${data.attempts} en 24 h` : "Primer intento";
+
+  const html = `<!doctype html>
+<html lang="es"><head><meta charset="utf-8" /><title>Pago rechazado</title></head>
+<body style="margin:0;padding:24px 16px;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;">
+    <tr><td style="padding:20px 24px;background:#fef2f2;border-bottom:3px solid #dc2626;">
+      <div style="font-size:11px;color:#b91c1c;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;">Private Travel CR · admin</div>
+      <h1 style="margin:8px 0 0 0;font-size:20px;color:#111827;">⚠️ Pago rechazado · ${escapeHtml(data.orderNumber)}</h1>
+      <div style="font-size:13px;color:#7f1d1d;margin-top:4px;">${escapeHtml(attemptsLabel)} · ${totalStr}</div>
+    </td></tr>
+    <tr><td style="padding:20px 24px;font-size:14px;color:#374151;line-height:1.6;">
+      <div><strong>Cliente:</strong> ${escapeHtml(data.customerName)}</div>
+      <div><strong>Correo:</strong> ${data.customerEmail ? `<a href="mailto:${escapeHtml(data.customerEmail)}" style="color:#1e3a8a;">${escapeHtml(data.customerEmail)}</a>` : "(sin correo)"}</div>
+      <div><strong>Teléfono:</strong> ${data.customerPhone ? (waHref ? `<a href="${waHref}" style="color:#16a34a;font-weight:700;">${escapeHtml(data.customerPhone)}</a>` : escapeHtml(data.customerPhone)) : "(sin teléfono)"}</div>
+      <div style="margin-top:10px;"><strong>Viaje:</strong> ${escapeHtml(data.routeSummary)}</div>
+      <div style="margin-top:10px;background:#fff7ed;border:1px solid #fdba74;border-radius:8px;padding:10px 12px;font-size:13px;color:#9a3412;"><strong>Respuesta del banco / Tilopay:</strong> ${escapeHtml(data.reason)}</div>
+      <p style="margin:18px 0 0 0;font-size:13px;color:#6b7280;">La reserva quedó guardada como <em>rejected</em>. Desde el admin podés mandarle al cliente un correo con el link para reintentar el pago (y, si querés, un link alterno de WeTravel).</p>
+      <div style="margin-top:16px;text-align:center;">
+        <a href="${escapeHtml(data.adminUrl)}" style="display:inline-block;background:#1e3a8a;color:#ffffff;font-weight:800;font-size:14px;text-decoration:none;padding:12px 24px;border-radius:10px;">Abrir en el admin y enviar link de pago →</a>
+      </div>
+    </td></tr>
+  </table>
+</body></html>`;
+
+  try {
+    const res = await resend.emails.send({
+      from,
+      to,
+      subject: `⚠️ Pago rechazado · ${data.orderNumber} · ${totalStr} · ${data.customerName}`,
+      html,
+    });
+    if (res.error) console.error("[email] payment-failed internal send error:", res.error);
+  } catch (e) {
+    console.error("[email] payment-failed internal send threw:", e);
   }
 }
