@@ -24,7 +24,6 @@ import {
   deleteTripAction,
   updatePaidAtAction,
   markAgencyPaidAction,
-  sendPaymentRetryEmailAction,
 } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -55,8 +54,6 @@ export default async function AdminBookingDetailPage({
       ? parseInt(saved.slice(5), 10)
       : null;
   const justSentUpdate = sent === "update";
-  const justSentRetry = sent === "retry";
-  const retryError = typeof errorFlag === "string" && errorFlag.startsWith("retry");
   const justSavedPaidAt = saved === "paid-at";
   const justMarkedAgencyPaid = saved === "agency-paid";
   const paidAtError = errorFlag === "paid-at";
@@ -673,89 +670,6 @@ export default async function AdminBookingDetailPage({
           </button>
         </form>
       </div>
-
-      {/* Pago que no pasó: para reservas web pending / rejected. Un cliente
-          intentó pagar tres veces el 17-dic-2026 y no había forma de
-          escribirle desde acá. El botón le manda el correo "Your payment
-          didn't go through" con el /pay/<token> de ESTA reserva (vencimiento
-          renovado a 48 h) y, si Diego pega uno, un link alterno de WeTravel.
-          Al lado, el WhatsApp del cliente con el mensaje ya escrito. */}
-      {(data.status === "pending" || data.status === "rejected") && !agenciaSinPagar && (
-        <div className="bg-adm-surface border border-adm-danger/40 rounded-xl p-5 mt-6">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-adm-muted mb-2 inline-flex items-center gap-2">
-            <Send size={14} className="text-adm-danger" />
-            {data.status === "rejected" ? "Payment didn't go through" : "Payment not completed"}
-          </h2>
-          <p className="text-xs text-adm-faint mb-3 leading-relaxed">
-            {data.status === "rejected" ? (
-              <>
-                The card was declined
-                {data.tilopay_response ? (
-                  <>
-                    {" "}
-                    (<span className="text-adm-danger">{String(data.tilopay_response)}</span>)
-                  </>
-                ) : null}
-                . Send the customer an email with a fresh link to retry the
-                payment for this same booking.
-              </>
-            ) : (
-              <>The customer never finished paying. Send them the payment link for this booking by email.</>
-            )}{" "}
-            Goes to{" "}
-            <span className="text-adm-accent font-medium">
-              {data.customer_email || "(no email on file)"}
-            </span>
-            . If their bank keeps declining Tilopay, paste a WeTravel link
-            below and it goes in the same email as an alternative.
-          </p>
-          {justSentRetry && (
-            <div className="mb-3 rounded-md border border-adm-ok/40 bg-adm-ok/10 px-3 py-2 text-xs text-adm-ok">
-              ✅ <strong>Payment link email sent</strong> to {data.customer_email}.
-            </div>
-          )}
-          {retryError && (
-            <div className="mb-3 rounded-md border border-adm-danger/40 bg-adm-danger/10 px-3 py-2 text-xs text-adm-danger">
-              ❌ The email could not be sent{errorFlag === "retry-no-email" ? ": this booking has no customer email" : errorFlag === "retry-status" ? ": the booking is no longer pending" : ""}. Check the Vercel logs.
-            </div>
-          )}
-          <form action={sendPaymentRetryEmailAction} className="flex items-end gap-3 flex-wrap">
-            <input type="hidden" name="orderNumber" value={data.order_number} />
-            <label className="flex-1 min-w-[260px]">
-              <span className="block text-[10px] uppercase tracking-wider text-adm-faint mb-1">
-                Alternative payment link (WeTravel, optional)
-              </span>
-              <input
-                type="url"
-                name="altPayUrl"
-                placeholder="https://www.wetravel.com/trips/…"
-                className="w-full bg-adm-surface-2 border border-adm-border rounded-md px-3 py-2 text-xs text-adm-text placeholder:text-adm-faint focus:border-adm-accent outline-none"
-              />
-            </label>
-            <button
-              type="submit"
-              disabled={!data.customer_email}
-              className="inline-flex items-center gap-2 bg-adm-danger hover:bg-adm-danger/85 disabled:bg-adm-surface-2 disabled:text-adm-faint disabled:cursor-not-allowed text-adm-on-accent font-bold text-xs px-4 py-2 rounded-md transition-colors"
-            >
-              <Send size={12} />
-              Email payment link to customer
-            </button>
-            {whatsappHref ? (
-              <a
-                href={`${whatsappHref}?text=${encodeURIComponent(
-                  `Hi ${(data.customer_name || "").split(" ")[0]}, this is Diego from Private Travel Costa Rica. We saw that the card payment for your booking ${data.order_number} didn't go through (banks often block international charges). I just emailed you a new secure link to try again, and we can also send you an alternative payment link if you prefer. Your trip details are saved, no need to re-enter anything.`,
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 border border-adm-ok/60 text-adm-ok hover:bg-adm-ok/10 font-bold text-xs px-4 py-2 rounded-md transition-colors"
-              >
-                <MessageCircle size={12} />
-                WhatsApp the customer
-              </a>
-            ) : null}
-          </form>
-        </div>
-      )}
 
       {/* Resend confirmation card — separate from Change status so the
           two actions don't crowd each other and Diego doesn't fire one
