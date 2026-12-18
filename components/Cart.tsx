@@ -95,7 +95,7 @@ export default function Cart() {
   // surface the specific issue right here so they can fix it before
   // even leaving the drawer.
   const leadTimeOk = isFirstTripLeadTimeOk(items);
-  // Temporada alta navideña (22–30 dic): máx 5 pax por reserva web —
+  // Temporada alta navideña (19–31 dic): sold out total en reservas web —
   // grupos más grandes van a WhatsApp. Ver lib/booking-rules.ts.
   const peakSeasonOk = isCartPeakSeasonOk(items);
   const airportMissingFlightIndex = items.findIndex(
@@ -577,8 +577,8 @@ export default function Cart() {
                         : "Lead time expired — use WhatsApp"
                       : cartIssue?.kind === "peakSeason"
                         ? lang === "es"
-                          ? "Sold out del 22 al 30 de diciembre — consultá por WhatsApp"
-                          : "Sold out Dec 22–30 — ask us on WhatsApp"
+                          ? "Sold out del 19 al 31 de diciembre — consultá por WhatsApp"
+                          : "Sold out Dec 19–31 — ask us on WhatsApp"
                         : cartIssue?.kind === "sameRoute"
                         ? lang === "es"
                           ? "Origen y destino son iguales en un viaje"

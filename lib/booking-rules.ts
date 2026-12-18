@@ -147,13 +147,16 @@ export const LEAD_TIME_MESSAGE_ES =
   "⏰ Las reservas requieren mínimo 18 horas de anticipación. Para viajes urgentes, escríbenos por WhatsApp al +506 8633-4133 — haremos lo posible.";
 
 /* ------------------------------------------------------------------ */
-/* Temporada alta navideña (22–30 de diciembre)                        */
+/* Temporada alta navideña (19–31 de diciembre)                        */
 /* ------------------------------------------------------------------ */
 
 /**
- * Regla actualizada por Diego (2026-11-01): del 22 al 30 de diciembre
+ * Regla actualizada por Diego (2026-12-17): del 19 al 31 de diciembre
  * la página NO acepta reservas en línea de NINGÚN tamaño de grupo —
- * sold out total. El cliente debe escribir por WhatsApp para consultar
+ * sold out total. (Antes, desde 2026-11-01, el bloqueo era del 22 al
+ * 30; Diego lo amplió el 17-dic-2026 porque ya no hay carros.) El rango
+ * vive en PEAK_SEASON_START_DAY / PEAK_SEASON_END_DAY: un solo lugar
+ * que tocar el próximo diciembre. El cliente debe escribir por WhatsApp para consultar
  * disponibilidad y Diego decide manualmente. (Supersede la regla
  * anterior del 2026-10-31 que solo limitaba a 5 pasajeros.)
  * Aplica TODOS los años (se compara solo mes/día) — si algún diciembre
@@ -168,23 +171,31 @@ export const LEAD_TIME_MESSAGE_ES =
  */
 export const PEAK_SEASON_MAX_PAX = 5; // ya no se usa para validar (bloqueo total); se conserva por compatibilidad
 
-/** true si la fecha "YYYY-MM-DD" cae del 22 al 30 de diciembre (cualquier año). */
+/** Primer y último día de diciembre bloqueados (inclusive). */
+export const PEAK_SEASON_START_DAY = 19;
+export const PEAK_SEASON_END_DAY = 31;
+
+/** true si la fecha "YYYY-MM-DD" cae del 19 al 31 de diciembre (cualquier año). */
 export function isPeakSeasonDate(date: string | undefined | null): boolean {
   if (!date) return false;
   const parts = date.split("-").map((s) => parseInt(s, 10));
   if (parts.length < 3) return false;
   const [, m, d] = parts;
   if (Number.isNaN(m) || Number.isNaN(d)) return false;
-  return m === 12 && d >= 22 && d <= 30;
+  return m === 12 && d >= PEAK_SEASON_START_DAY && d <= PEAK_SEASON_END_DAY;
 }
 
 /**
- * Versión Date (para el calendario): true si el día cae del 22 al 30
+ * Versión Date (para el calendario): true si el día cae del 19 al 31
  * de diciembre de cualquier año. El DatePicker la usa como matcher de
  * `disabled` para pintar esos días en gris en las superficies públicas.
  */
 export function isPeakSeasonCalendarDate(d: Date): boolean {
-  return d.getMonth() === 11 && d.getDate() >= 22 && d.getDate() <= 30;
+  return (
+    d.getMonth() === 11 &&
+    d.getDate() >= PEAK_SEASON_START_DAY &&
+    d.getDate() <= PEAK_SEASON_END_DAY
+  );
 }
 
 /**
@@ -214,7 +225,7 @@ export function isCartPeakSeasonOk(
 }
 
 export const PEAK_SEASON_MESSAGE_EN =
-  "🎄 Dec 22–30 we are SOLD OUT for online booking. WhatsApp us at +506 8633-4133 to ask about availability — we may still be able to help.";
+  "🎄 Dec 19–31 we are SOLD OUT for online booking. WhatsApp us at +506 8633-4133 to ask about availability — we may still be able to help.";
 
 export const PEAK_SEASON_MESSAGE_ES =
-  "🎄 Del 22 al 30 de diciembre estamos SOLD OUT para reservas en línea. Escríbenos por WhatsApp al +506 8633-4133 para consultar disponibilidad — puede que aún podamos ayudarte.";
+  "🎄 Del 19 al 31 de diciembre estamos SOLD OUT para reservas en línea. Escríbenos por WhatsApp al +506 8633-4133 para consultar disponibilidad — puede que aún podamos ayudarte.";
