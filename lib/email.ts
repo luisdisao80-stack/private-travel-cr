@@ -1257,3 +1257,71 @@ export async function sendPaymentRequestEmail(data: {
     console.error("[email] payment-request send threw:", e);
   }
 }
+
+/**
+ * Aviso interno "⚠️ Pago rechazado": lo dispara el callback de Tilopay
+ * cuando una reserva web queda en "rejected". Hasta dic-2026 un cliente
+ * podía intentar pagar tres veces (Nima Momenin, PTCR-2604/05/06) y Diego
+ * no se enteraba hasta revisar el admin. Con esto le llega un correo por
+ * intento con los datos del cliente y el botón para mandarle el link de
+ * pago desde /admin/<orden>.
+ */
+export async function sendPaymentFailedInternalEmail(data: {
+  orderNumber: string;
+  customerName: string;
+  customerEmail: string | null;
+  customerPhone: string | null;
+  totalUsd: number;
+  reason: string;
+  attempts: number;
+  adminUrl: string;
+  routeSummary: string;
+}): Promise<void> {
+  const resend = client();
+  if (!resend) {
+    console.warn("[email] RESEND_API_KEY not set — skipping payment-failed internal email");
+    return;
+  }
+  const from = process.env.EMAIL_FROM || DEFAULT_FROM;
+  const to = getBusinessRecipients();
+  const totalStr = `$${data.totalUsd.toFixed(2)} USD`;
+  const phoneDigits = (data.customerPhone || "").replace(/[^0-9]/g, "");
+  const waHref = phoneDigits ? `https://wa.me/${phoneDigits}` : "";
+  const attemptsLabel =
+    data.attempts > 1 ? `Intento n.º ${data.attempts} en 24 h` : "Primer intento";
+
+  const html = `<!doctype html>
+<html lang="es"><head><meta charset="utf-8" /><title>Pago rechazado</title></head>
+<body style="margin:0;padding:24px 16px;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;">
+    <tr><td style="padding:20px 24px;background:#fef2f2;border-bottom:3px solid #dc2626;">
+      <div style="font-size:11px;color:#b91c1c;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;">Private Travel CR · admin</div>
+      <h1 style="margin:8px 0 0 0;font-size:20px;color:#111827;">⚠️ Pago rechazado · ${escapeHtml(data.orderNumber)}</h1>
+      <div style="font-size:13px;color:#7f1d1d;margin-top:4px;">${escapeHtml(attemptsLabel)} · ${totalStr}</div>
+    </td></tr>
+    <tr><td style="padding:20px 24px;font-size:14px;color:#374151;line-height:1.6;">
+      <div><strong>Cliente:</strong> ${escapeHtml(data.customerName)}</div>
+      <div><strong>Correo:</strong> ${data.customerEmail ? `<a href="mailto:${escapeHtml(data.customerEmail)}" style="color:#1e3a8a;">${escapeHtml(data.customerEmail)}</a>` : "(sin correo)"}</div>
+      <div><strong>Teléfono:</strong> ${data.customerPhone ? (waHref ? `<a href="${waHref}" style="color:#16a34a;font-weight:700;">${escapeHtml(data.customerPhone)}</a>` : escapeHtml(data.customerPhone)) : "(sin teléfono)"}</div>
+      <div style="margin-top:10px;"><strong>Viaje:</strong> ${escapeHtml(data.routeSummary)}</div>
+      <div style="margin-top:10px;background:#fff7ed;border:1px solid #fdba74;border-radius:8px;padding:10px 12px;font-size:13px;color:#9a3412;"><strong>Respuesta del banco / Tilopay:</strong> ${escapeHtml(data.reason)}</div>
+      <p style="margin:18px 0 0 0;font-size:13px;color:#6b7280;">La reserva quedó guardada como <em>rejected</em>. Mandale al cliente un correo ofreciéndole el link de pago de WeTravel.</p>
+      <div style="margin-top:16px;text-align:center;">
+        <a href="${escapeHtml(data.adminUrl)}" style="display:inline-block;background:#1e3a8a;color:#ffffff;font-weight:800;font-size:14px;text-decoration:none;padding:12px 24px;border-radius:10px;">Ver la reserva en el admin →</a>
+      </div>
+    </td></tr>
+  </table>
+</body></html>`;
+
+  try {
+    const res = await resend.emails.send({
+      from,
+      to,
+      subject: `⚠️ Pago rechazado · ${data.orderNumber} · ${totalStr} · ${data.customerName}`,
+      html,
+    });
+    if (res.error) console.error("[email] payment-failed internal send error:", res.error);
+  } catch (e) {
+    console.error("[email] payment-failed internal send threw:", e);
+  }
+}

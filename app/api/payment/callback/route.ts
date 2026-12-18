@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { consultTransaction, isApproved } from "@/lib/tilopay";
-import { sendBookingEmails } from "@/lib/email";
+import { sendBookingEmails, sendPaymentFailedInternalEmail } from "@/lib/email";
 import type { CartItem } from "@/lib/CartContext";
 
 export const runtime = "nodejs";
@@ -101,16 +101,58 @@ export async function GET(req: NextRequest) {
     // reserva que otro disparo ya dejó aprobada (pasa cuando el cliente
     // reintenta el pago y el aviso del intento fallido llega después
     // del bueno).
+    const rejectReason = txn?.response || result.message || "rejected";
     await supabaseAdmin
       .from("bookings")
       .update({
         status: "rejected",
         tilopay_id: txn ? String(txn.id_tilopay) : null,
-        tilopay_response: txn?.response || result.message || "rejected",
+        tilopay_response: rejectReason,
         consulted_at: new Date().toISOString(),
       })
       .eq("order_number", bookingOrder)
       .neq("status", "approved");
+    // Aviso a Diego de que un cliente intentó pagar y el banco lo rechazó,
+    // con cuántas veces lo ha intentado en el día (cada intento es una fila
+    // nueva). Nunca rompe el redirect: el cliente ya está esperando la
+    // pantalla de error.
+    try {
+      const { data: rb } = await supabaseAdmin
+        .from("bookings")
+        .select("customer_name, customer_email, customer_phone, total_usd, items")
+        .eq("order_number", bookingOrder)
+        .maybeSingle();
+      if (rb) {
+        let attempts = 1;
+        if (rb.customer_email) {
+          const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+          const { count } = await supabaseAdmin
+            .from("bookings")
+            .select("order_number", { count: "exact", head: true })
+            .eq("customer_email", rb.customer_email)
+            .eq("status", "rejected")
+            .gte("created_at", since);
+          attempts = Math.max(1, count ?? 1);
+        }
+        const its = (rb.items as CartItem[]) || [];
+        const routeSummary = its
+          .map((it) => `${it.date} ${it.pickupTime} ${it.fromName} → ${it.toName} (${it.passengers} pax)`)
+          .join(" · ");
+        await sendPaymentFailedInternalEmail({
+          orderNumber: bookingOrder,
+          customerName: rb.customer_name || "(sin nombre)",
+          customerEmail: rb.customer_email || null,
+          customerPhone: rb.customer_phone || null,
+          totalUsd: Number(rb.total_usd || 0),
+          reason: rejectReason,
+          attempts,
+          adminUrl: `${origin}/admin/${encodeURIComponent(bookingOrder)}`,
+          routeSummary,
+        });
+      }
+    } catch (e) {
+      console.error("[payment/callback] payment-failed notice threw:", e);
+    }
     return NextResponse.redirect(
       `${origin}/booking/error?orderNumber=${encodeURIComponent(bookingOrder)}&reason=rejected`
     );
