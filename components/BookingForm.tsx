@@ -150,7 +150,7 @@ export default function BookingForm({ onBack, hotels = [] }: BookingFormProps) {
   // closes on them.
   const firstTripLeadTimeOk = isFirstTripLeadTimeOk(items);
 
-  // Temporada alta navideña (22–30 dic): máx 5 pax por reserva web.
+  // Temporada alta navideña (19–31 dic): sold out total en reservas web.
   // Ver lib/booking-rules.ts — grupos más grandes van a WhatsApp.
   const peakSeasonOk = isCartPeakSeasonOk(items);
 

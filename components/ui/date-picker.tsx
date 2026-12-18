@@ -18,7 +18,7 @@ type DatePickerProps = {
   minDate?: Date;
   className?: string;
   /**
-   * Public booking surfaces pass true so Dec 22–30 (sold out online)
+   * Public booking surfaces pass true so Dec 19–31 (sold out online)
    * shows greyed-out in the calendar. Admin surfaces leave it off —
    * Diego accepts those dates manually.
    */

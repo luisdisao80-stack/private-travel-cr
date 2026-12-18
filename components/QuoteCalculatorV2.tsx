@@ -255,7 +255,7 @@ export default function QuoteCalculatorV2({
   const pickupTooSoon =
     pickedPickup !== null && !isPickupWithinLeadTime(pickedPickup);
 
-  // Temporada alta navideña (22–30 dic): máximo 5 pax por reserva web.
+  // Temporada alta navideña (19–31 dic): sold out total en reservas web.
   // Ver lib/booking-rules.ts — grupos grandes van a WhatsApp.
   const peakPaxBlocked =
     totalPax > 0 && !isPeakSeasonPaxOk(travelDate, totalPax);
