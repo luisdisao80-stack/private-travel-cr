@@ -1,5 +1,7 @@
+import NextImage from "next/image";
 import { Clock, MapPin, Route as RouteIcon, Camera, PlusCircle } from "lucide-react";
 import type { RouteWaypoints as RouteWaypointsData } from "@/lib/route-waypoints";
+import type { RoutePhoto } from "@/lib/route-photos";
 
 /**
  * "Stops along the way" — la carretera, el tiempo real y las paradas con
@@ -15,12 +17,15 @@ export default function RouteWaypoints({
   originName,
   destName,
   duracion,
+  photos = [],
 }: {
   data: RouteWaypointsData;
   originName: string;
   destName: string;
   /** routes.duracion crudo ("3 H", "5,5 H"), por si hiciera falta. */
   duracion: string | null;
+  /** Fotos reales de paradas (lib/route-photos.ts ROUTE_STOP_PHOTOS). */
+  photos?: RoutePhoto[];
 }) {
   const quick = data.stops.filter((s) => s.kind === "quick");
   const extra = data.stops.filter((s) => s.kind === "extra");
@@ -96,6 +101,32 @@ export default function RouteWaypoints({
             ))}
           </ul>
         </>
+      ) : null}
+      {photos.length > 0 ? (
+        <div className="mt-8">
+          <h3 className="text-lg font-bold text-blue-900 mb-3 flex items-center gap-2">
+            <Camera size={18} className="text-orange-600" />
+            Photos from stops along the way
+          </h3>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+            {photos.map((p) => (
+              <figure key={p.src} className="rounded-xl overflow-hidden border border-slate-200 bg-white">
+                <div className="relative aspect-[4/3] bg-slate-100">
+                  <NextImage
+                    src={p.src}
+                    alt={p.alt}
+                    fill
+                    sizes="(max-width: 768px) 50vw, 33vw"
+                    className="object-cover"
+                  />
+                </div>
+                {p.caption ? (
+                  <figcaption className="px-3 py-2 text-xs text-slate-500">{p.caption}</figcaption>
+                ) : null}
+              </figure>
+            ))}
+          </div>
+        </div>
       ) : null}
       {/* duracion se acepta para no romper la firma si mañana se muestra el
           dato crudo al lado del tiempo en palabras. */}

@@ -20,7 +20,7 @@ import RouteEditorialSection from "@/components/RouteEditorialSection";
 import { getRouteEditorial } from "@/lib/route-editorial";
 import { getRouteWaypoints, getRouteExtraFaqs } from "@/lib/route-waypoints";
 import { getRouteOwnReviews } from "@/lib/route-reviews";
-import { getRoutePhotos } from "@/lib/route-photos";
+import { getRoutePhotos, getRouteStopPhotos } from "@/lib/route-photos";
 import RouteWaypoints from "@/components/RouteWaypoints";
 import RoutePhotos from "@/components/RoutePhotos";
 import RouteProductSchema from "@/components/RouteProductSchema";
@@ -173,6 +173,7 @@ export default function RouteDetail({
   const waypoints = getRouteWaypoints(route.origen, route.destino);
   const ownReviews = getRouteOwnReviews(route.slug);
   const photos = getRoutePhotos(route.slug);
+  const stopPhotos = getRouteStopPhotos(route.slug);
   // Product + AggregateRating solo en las páginas de venta de los pares top:
   // es donde el precio real y la nota 5.0 tienen que salir juntos en el SERP.
   const showProductSchema = basePath === "/private-shuttle" && isTopRoute(route.origen, route.destino);
@@ -481,6 +482,7 @@ export default function RouteDetail({
             originName={originName}
             destName={destName}
             duracion={route.duracion}
+            photos={stopPhotos}
           />
         ) : null}
         <RoutePhotos photos={photos} originName={originName} destName={destName} />
