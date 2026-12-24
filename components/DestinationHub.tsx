@@ -24,7 +24,7 @@ function buildHubFAQs(dest: Destination, fromPrice: number | null): RouteFAQ[] {
   list.push(
     {
       question: `Is the shuttle to ${dest.name} private?`,
-      answer: `Yes. Every Private Travel CR transfer to ${dest.name} is fully private — just your group, no shared seats with strangers. The price covers the whole vehicle door-to-door, with a professional bilingual driver, free WiFi, bottled water, free child seats on request, and full insurance.`,
+      answer: `Yes. Every Private Travel CR transfer to ${dest.name} is fully private — just your group, no shared seats with strangers. The price covers the whole vehicle door-to-door, with a professional bilingual driver, free WiFi, bottled water, child seats on request (small fee per seat), and full insurance.`,
     },
     {
       question: `Do you offer door-to-door pickup for ${dest.name}?`,

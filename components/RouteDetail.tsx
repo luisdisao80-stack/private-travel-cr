@@ -56,7 +56,7 @@ function buildAutoFAQs(route: Route, originName: string, destName: string): Rout
   baseList.push(
     {
       question: `Is the shuttle from ${originName} to ${destName} private?`,
-      answer: `Yes. Every Private Travel CR shuttle is fully private — you ride only with your group, no shared seats with strangers. The price covers the entire vehicle door-to-door, including a professional bilingual driver, free WiFi, bottled water, free child seats on request, and full insurance.`,
+      answer: `Yes. Every Private Travel CR shuttle is fully private — you ride only with your group, no shared seats with strangers. The price covers the entire vehicle door-to-door, including a professional bilingual driver, free WiFi, bottled water, child seats on request (small fee per seat), and full insurance.`,
     },
     {
       question: `Do you pick up at any address in ${originName}?`,

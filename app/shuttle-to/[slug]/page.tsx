@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const title = `Private Shuttle to ${dest.name} | Door-to-Door Transfers`;
-  const description = `Book a private shuttle to ${dest.name}, Costa Rica. Door-to-door transfers from every airport and town, with live pricing, flight tracking and free child seats.`;
+  const description = `Book a private shuttle to ${dest.name}, Costa Rica. Door-to-door transfers from every airport and town, with live pricing, flight tracking and child seats on request.`;
 
   return {
     title,
