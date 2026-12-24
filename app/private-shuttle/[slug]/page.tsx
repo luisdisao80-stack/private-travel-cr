@@ -66,7 +66,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // filled journey_description on most routes, the old `journey_description
   // || fallback` line silently replaced every SERP snippet with prose and
   // dropped the price/⭐ hooks — hurting CTR on striking-distance pages.)
-  const description = `Private shuttle from ${originName}${originCode} to ${destName}${destCode} from $${route.precio1a6} USD. Door-to-door, bilingual driver, flight tracking, child seats on request. ⭐ 5.0 · 200+ reviews.`;
+  const description = `Private shuttle from ${originName}${originCode} to ${destName}${destCode} from $${route.precio1a6} USD. Door-to-door, bilingual driver, flight tracking, child seats on request. ⭐ ${siteConfig.business.rating.googleStars.toFixed(1)} · ${siteConfig.business.rating.googleReviews}+ reviews.`;
 
   return {
     title,

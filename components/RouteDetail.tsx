@@ -2,7 +2,7 @@ import Link from "next/link";
 import { MapPin, Clock, Users, Car, ArrowRight, HelpCircle, Building2, Star } from "lucide-react";
 import type { Route, RouteFAQ, Hotel } from "@/lib/types";
 import type { BlogPostMeta } from "@/lib/blog";
-import { routeHref } from "@/lib/popular-routes";
+import { routeHref, isTopRoute } from "@/lib/popular-routes";
 import { isAirport } from "@/lib/quote-helpers";
 import { getStopsForRoute } from "@/lib/route-stops";
 import { isFerryRoute, ferryNoticeText } from "@/lib/ferry-routes";
@@ -18,6 +18,12 @@ import RouteTrust from "@/components/RouteTrust";
 import RouteBookingWidget from "@/components/routes/RouteBookingWidget";
 import RouteEditorialSection from "@/components/RouteEditorialSection";
 import { getRouteEditorial } from "@/lib/route-editorial";
+import { getRouteWaypoints, getRouteExtraFaqs } from "@/lib/route-waypoints";
+import { getRouteOwnReviews } from "@/lib/route-reviews";
+import { getRoutePhotos, getRouteStopPhotos } from "@/lib/route-photos";
+import RouteWaypoints from "@/components/RouteWaypoints";
+import RoutePhotos from "@/components/RoutePhotos";
+import RouteProductSchema from "@/components/RouteProductSchema";
 import Price from "@/components/Price";
 
 // Generic auto-FAQs that work for every route. Manual route.faqs land
@@ -50,7 +56,7 @@ function buildAutoFAQs(route: Route, originName: string, destName: string): Rout
   baseList.push(
     {
       question: `Is the shuttle from ${originName} to ${destName} private?`,
-      answer: `Yes. Every Private Travel CR shuttle is fully private — you ride only with your group, no shared seats with strangers. The price covers the entire vehicle door-to-door, including a professional bilingual driver, free WiFi, bottled water, free child seats on request, and full insurance.`,
+      answer: `Yes. Every Private Travel CR shuttle is fully private — you ride only with your group, no shared seats with strangers. The price covers the entire vehicle door-to-door, including a professional bilingual driver, free WiFi, bottled water, child seats on request (small fee per seat), and full insurance.`,
     },
     {
       question: `Do you pick up at any address in ${originName}?`,
@@ -144,7 +150,14 @@ export default function RouteDetail({
         },
       ]
     : [];
-  const allFAQs: RouteFAQ[] = [...manualFAQs, ...ferryFAQ, ...buildAutoFAQs(route, originName, destName)];
+  // FAQs extra por slug (lib/route-waypoints.ts): hoy solo Manuel Antonio →
+  // SJO, que no tiene faqs en Supabase.
+  const allFAQs: RouteFAQ[] = [
+    ...manualFAQs,
+    ...getRouteExtraFaqs(route.slug),
+    ...ferryFAQ,
+    ...buildAutoFAQs(route, originName, destName),
+  ];
 
   // If this route's destination has a curated hub page, link to it so the
   // visitor (and Google) can jump to "every way to reach <destination>".
@@ -155,6 +168,16 @@ export default function RouteDetail({
   // Cuando existe, sustituye la tabla comparativa generica de abajo.
   const editorial = getRouteEditorial(route.slug);
 
+  // Paradas con nombre propio, fotos y reseñas reales de la ruta (paso 3 del
+  // plan SEO, 24-dic-2026). Las tres son `null`/`[]` fuera de las rutas top.
+  const waypoints = getRouteWaypoints(route.origen, route.destino);
+  const ownReviews = getRouteOwnReviews(route.slug);
+  const photos = getRoutePhotos(route.slug);
+  const stopPhotos = getRouteStopPhotos(route.slug);
+  // Product + AggregateRating solo en las páginas de venta de los pares top:
+  // es donde el precio real y la nota 5.0 tienen que salir juntos en el SERP.
+  const showProductSchema = basePath === "/private-shuttle" && isTopRoute(route.origen, route.destino);
+
   // `routes.slug` is nullable; resolve each related route's href once and drop
   // the rows that have none instead of linking to "/routes/null".
   const linkedRelated = related
@@ -164,6 +187,9 @@ export default function RouteDetail({
   return (
     <main className="min-h-screen bg-slate-50 pt-24 pb-16">
       <RouteSchema route={route} basePath={basePath} />
+      {showProductSchema ? (
+        <RouteProductSchema route={route} basePath={basePath} reviews={ownReviews} photos={photos} />
+      ) : null}
       <BreadcrumbSchema
         items={[
           { name: "Home", url: "/" },
@@ -363,6 +389,7 @@ export default function RouteDetail({
             otherwise. Highest-impact spot for conversion: the visitor sees
             the price, then real travelers vouching for this trip. */}
         <RouteReviews
+          slug={route.slug}
           origen={route.origen}
           destino={route.destino}
           originName={originName}
@@ -447,6 +474,19 @@ export default function RouteDetail({
           </section>
         ) : null}
 
+        {/* Paradas reales en el camino + fotos de la ruta. En las rutas con
+            paradas propias sustituyen la lista pelada de points_of_interest. */}
+        {waypoints ? (
+          <RouteWaypoints
+            data={waypoints}
+            originName={originName}
+            destName={destName}
+            duracion={route.duracion}
+            photos={stopPhotos}
+          />
+        ) : null}
+        <RoutePhotos photos={photos} originName={originName} destName={destName} />
+
         {route.journey_description ? (
           <section className="mb-10">
             <h2 className="text-2xl font-bold text-blue-900 mb-4">
@@ -456,7 +496,7 @@ export default function RouteDetail({
           </section>
         ) : null}
 
-        {points.length > 0 ? (
+        {points.length > 0 && !waypoints ? (
           <section className="mb-10">
             <h2 className="text-2xl font-bold text-blue-900 mb-4">
               What can you see between {originName} and {destName}?
