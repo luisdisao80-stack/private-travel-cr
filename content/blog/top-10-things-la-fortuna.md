@@ -2,6 +2,7 @@
 title: "Top 10 Things To Do in La Fortuna, Costa Rica"
 description: "From Arenal Volcano hikes to natural hot springs — the must-see experiences in our hometown, recommended by local drivers."
 date: "2026-04-30"
+updated: "2026-12-24"
 author: "Diego Salas Oviedo"
 category: "Travel Tips"
 readTime: 5
@@ -57,4 +58,4 @@ Catch your own tilapia and a local restaurant cooks it for you on the spot. Grea
 
 La Fortuna is about **3.5 hours from SJO airport** (San José) and **3 hours from LIR** (Liberia). The drive itself is scenic — we recommend doing it during daylight if possible. The easiest way in is a door-to-door private transfer: our [San José Airport to La Fortuna shuttle](/private-shuttle/sjo-to-la-fortuna) if you fly into SJO, or the [Liberia Airport to La Fortuna shuttle](/private-shuttle/lir-to-la-fortuna) if you land in Guanacaste.
 
-Most travelers stay 2-3 nights in La Fortuna before continuing to other destinations like Monteverde or Manuel Antonio.
+Most travelers stay 2-3 nights in La Fortuna before continuing to other destinations. The [private shuttle from La Fortuna to Monteverde](/private-shuttle/la-fortuna-to-monteverde), the [private shuttle from La Fortuna to Manuel Antonio](/private-shuttle/la-fortuna-to-manuel-antonio) and the [private shuttle from La Fortuna to Tamarindo](/private-shuttle/la-fortuna-to-tamarindo) are the three legs we drive most. Heading home instead? The [shuttle from La Fortuna to San José Airport](/private-shuttle/la-fortuna-to-sjo) takes about 3 hours.

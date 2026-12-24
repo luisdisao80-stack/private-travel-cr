@@ -2,6 +2,7 @@
 title: "Best Month to Visit La Fortuna: A Month-by-Month Breakdown"
 description: "When is the best time to visit La Fortuna and Arenal? Real weather data, crowd levels, prices, and what to do month by month from someone based here."
 date: "2026-05-29"
+updated: "2026-12-24"
 author: "Diego Salas Oviedo"
 category: "Travel Tips"
 readTime: 6
@@ -19,7 +20,7 @@ Here's the full month-by-month breakdown.
 - **Crowds:** Heaviest. New Year through mid-January is the peak of peak season — North Americans escaping winter, Europeans escaping rain.
 - **Prices:** Highest of the year. Top hotels charge 2x what they do in October.
 - **Best for:** First-time visitors who want guaranteed weather. Honeymooners.
-- **Book early:** 3–6 months out for top hotels.
+- **Book early:** 3–6 months out for top hotels — and reserve your [private shuttle from San José Airport to La Fortuna](/private-shuttle/sjo-to-la-fortuna) at the same time; the Christmas-to-mid-January weeks are the ones we fill up first.
 
 ## February — Great weather, slightly less crazy
 
@@ -126,6 +127,6 @@ For best deals: **September or October** if you don't mind rain.
 
 For everyone else: **January through March** is the safe answer.
 
-Whenever you decide to come, we'll get you there door-to-door — from [San José Airport → La Fortuna](/private-shuttle/sjo-to-la-fortuna) or [Liberia Airport → La Fortuna](/private-shuttle/lir-to-la-fortuna).
+Whenever you decide to come, we'll get you there door-to-door — on our [private shuttle from San José Airport to La Fortuna](/private-shuttle/sjo-to-la-fortuna) or the [private shuttle from Liberia Airport to La Fortuna](/private-shuttle/lir-to-la-fortuna).
 
 [Plan your shuttle to La Fortuna →](/private-shuttle/sjo-to-la-fortuna)

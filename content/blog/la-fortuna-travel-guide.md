@@ -2,7 +2,7 @@
 title: "La Fortuna Costa Rica Travel Guide 2026 — A Local's Complete Plan"
 description: "Everything you need to plan a La Fortuna trip in 2026 — where it is, how to get there from SJO or LIR, how many days you need, where to stay, what to do, and how to leave. From a driver who lives here."
 date: "2026-05-19"
-updated: "2026-09-03"
+updated: "2026-12-24"
 author: "Diego Salas Oviedo"
 category: "Travel Guides"
 readTime: 14
@@ -43,7 +43,7 @@ LIR makes sense if you're combining La Fortuna with Guanacaste beaches ([Tamarin
 Direct booking: [private shuttle from LIR to La Fortuna](/private-shuttle/lir-to-la-fortuna).
 
 ### Going back to the airport
-Same drive, same price, and the one people book late. [La Fortuna → SJO](/private-shuttle/la-fortuna-to-sjo) is $220 and 3 hours; [La Fortuna → LIR](/private-shuttle/la-fortuna-to-lir) is $225 and 3 hours.
+Same drive, same price, and the one people book late. [La Fortuna → SJO](/private-shuttle/la-fortuna-to-sjo) is $225 and 3 hours; [La Fortuna → LIR](/private-shuttle/la-fortuna-to-lir) is $225 and 3 hours.
 
 The thing worth knowing: for a flight before 10 a.m. out of SJO you want a 4 or 5 a.m. pickup, because morning traffic entering the San José metro area adds 30–45 minutes that Google Maps won't show you. Most La Fortuna hotels will make you a breakfast box if you ask the night before.
 
@@ -161,6 +161,8 @@ The most common onward connections, with one-click booking:
 - **[La Fortuna → Monteverde](/private-shuttle/la-fortuna-to-monteverde)** (3.5 hours by road, or 3 hours via jeep-boat-jeep across Lake Arenal)
 - **[La Fortuna → Manuel Antonio](/private-shuttle/la-fortuna-to-manuel-antonio)** (5.5 hours)
 - **[La Fortuna → Tamarindo](/private-shuttle/la-fortuna-to-tamarindo)** (4.5 hours)
+- **[La Fortuna → Conchal](/private-shuttle/la-fortuna-to-conchal)** (4.5 hours)
+- **[La Fortuna → Papagayo Peninsula / Playa Hermosa](/private-shuttle/la-fortuna-to-papagayo)** (3.5 hours)
 - **[La Fortuna → SJO Airport](/private-shuttle/la-fortuna-to-sjo)** (3 hours)
 - **[La Fortuna → LIR Airport](/private-shuttle/la-fortuna-to-lir)** (3 hours)
 
@@ -179,7 +181,7 @@ Very. La Fortuna town is small, well-lit, and tourist-friendly. The main concern
 Depends on the hotel. Tabacón, Nayara, The Springs, Arenal Kioro, Arenal Manoa, Baldi, Los Lagos and several others have on-site hot springs included for guests. Most mid-range hotels do not — but day passes to the resorts above are easy to buy.
 
 **Can I combine La Fortuna with the beaches in one trip?**
-Absolutely — it's the most common Costa Rica itinerary. Most people fly into one airport (SJO or LIR), do La Fortuna for 3-4 nights, then go to a Pacific beach (Manuel Antonio if flying out SJO, Tamarindo / Conchal / Papagayo if flying out LIR) for 3-5 nights.
+Absolutely — it's the most common Costa Rica itinerary. Most people fly into one airport (SJO or LIR), do La Fortuna for 3-4 nights, then go to a Pacific beach ([Manuel Antonio](/private-shuttle/la-fortuna-to-manuel-antonio) if flying out SJO, [Tamarindo](/private-shuttle/la-fortuna-to-tamarindo) / [Conchal](/private-shuttle/la-fortuna-to-conchal) / [Papagayo](/private-shuttle/la-fortuna-to-papagayo) if flying out LIR) for 3-5 nights.
 
 **What's the closest airport to La Fortuna?**
 SJO and LIR are roughly equidistant (3 hours each by car). There's also a small domestic airport (FON) right in La Fortuna for charter flights, but commercial service is currently limited.

@@ -2,6 +2,7 @@
 title: "Tamarindo Costa Rica Travel Guide 2026 — Map, Drive Times, Getting Around"
 description: "Complete Tamarindo Costa Rica guide from a local driver: where it is on the map, exact drive times from LIR (1h15) and to Brasilito/Conchal/Flamingo, getting around without a rental car, when to visit, where to stay, and the day trips worth taking."
 date: "2026-05-21"
+updated: "2026-12-24"
 author: "Diego Salas Oviedo"
 category: "Travel Guides"
 readTime: 14
@@ -31,7 +32,7 @@ We drive guests to Tamarindo from every major hub. Here's the honest breakdown:
 
 **From SJO (San José airport).** A long day — 4.5 to 5 hours depending on traffic crossing the Río Tempisque bridge. Most guests who fly into SJO break the trip with a stop (more on that below). If you're going direct, [SJO → Tamarindo](/private-shuttle/sjo-to-tamarindo) is a comfortable private shuttle with one bathroom stop and Wi-Fi onboard.
 
-**From La Fortuna.** Around 4 hours via Cañas. This is a popular combo: people do volcano first, then beach. [La Fortuna → Tamarindo](/private-shuttle/la-fortuna-to-tamarindo) is one of our most-booked Pacific transfers.
+**From La Fortuna.** Around 4 hours via Cañas. This is a popular combo: people do volcano first, then beach. The [private shuttle from La Fortuna to Tamarindo](/private-shuttle/la-fortuna-to-tamarindo) is one of our most-booked Pacific transfers.
 
 **From Monteverde.** About 3.5 hours descending from the cloud forest to sea level via the new Cañas road. [Monteverde → Tamarindo](/private-shuttle/monteverde-to-tamarindo) — most guests appreciate the silence after a few foggy mornings up in the mountains.
 
@@ -187,7 +188,7 @@ Yes, by beach-town standards. Use normal city common sense — don't leave bags 
 Yes, but watch the current. Swim between the surf school flags. The estuary mouth at the north end has rip currents — avoid swimming there.
 
 **Should I fly into SJO or LIR for Tamarindo?**
-LIR every time if your home airport has direct flights. The 1h15 transfer beats a 5-hour SJO drive after a redeye. If you have to fly into SJO, consider breaking the trip in La Fortuna for 2 nights — then continuing to Tamarindo is only 4 hours fresh in the morning instead of 5 hours exhausted at midnight.
+LIR every time if your home airport has direct flights. The 1h15 transfer beats a 5-hour SJO drive after a redeye. If you have to fly into SJO, consider breaking the trip in La Fortuna for 2 nights with the [private shuttle from San José Airport to La Fortuna](/private-shuttle/sjo-to-la-fortuna) — then the [shuttle from La Fortuna to Tamarindo](/private-shuttle/la-fortuna-to-tamarindo) is only 4 hours fresh in the morning instead of 5 hours exhausted at midnight.
 
 **Do I need a 4x4 in Tamarindo?**
 No — paved roads all the way in. You'd want 4x4 only if you plan to beach-hop the more remote stretches (Playa Negra, Playa Junquillal). For 90% of guests we recommend skipping the rental car entirely and pre-booking private shuttles + the occasional day-trip transfer.
