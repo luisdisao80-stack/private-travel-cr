@@ -19,6 +19,7 @@ import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { siteConfig } from "@/lib/site-config";
 import { getGoogleReviews } from "@/lib/google-reviews";
+import { getRoutePricesBySlugs } from "@/lib/routes-db";
 
 // SEO target query cluster (GSC May-Aug 2026, stuck on page 2 at pos 14-26
 // with thousands of impressions and ~0 clicks — pure buyer intent left on
@@ -39,10 +40,17 @@ import { getGoogleReviews } from "@/lib/google-reviews";
 // experience, meet & greet, and flight tracking. Goal: pull the cluster onto
 // page 1 and convert the buyer intent into bookings.
 
-export const metadata: Metadata = {
-  title: "Costa Rica Airport Transfers from $125 | SJO & LIR Private Transfer",
+// Precio "from $X" de título, descripción y hero: el más bajo de la tabla de
+// abajo, leído de Supabase al construir (ver AIRPORT_ROUTES).
+export async function generateMetadata(): Promise<Metadata> {
+  const { priceLow } = await loadAirportRoutes();
+  return buildMetadata(priceLow);
+}
+
+const buildMetadata = (priceLow: number): Metadata => ({
+  title: `Costa Rica Airport Transfers from $${priceLow} | SJO & LIR Private Transfer`,
   description:
-    "Private Costa Rica airport transfers from SJO (San José) and LIR (Liberia) from $125 USD. Meet & greet at arrivals, flight tracking, door-to-door to La Fortuna, Tamarindo, Manuel Antonio & more. ⭐ 5.0 · 200+ Google reviews.",
+    `Private Costa Rica airport transfers from SJO (San José) and LIR (Liberia) from $${priceLow} USD. Meet & greet at arrivals, flight tracking, door-to-door to La Fortuna, Tamarindo, Manuel Antonio & more. ⭐ 5.0 · 200+ Google reviews.`,
   keywords: [
     "costa rica airport transfers",
     "costa rica airport transfer",
@@ -62,9 +70,9 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "/costa-rica-airport-transfers" },
   openGraph: {
-    title: "Costa Rica Airport Transfers from $125 — SJO & LIR Private Transfer",
+    title: `Costa Rica Airport Transfers from $${priceLow} — SJO & LIR Private Transfer`,
     description:
-      "Private airport transfers from SJO and LIR with meet & greet, flight tracking and door-to-door service. From $125 USD. ⭐ 5.0 · 200+ reviews · ICT licensed.",
+      `Private airport transfers from SJO and LIR with meet & greet, flight tracking and door-to-door service. From $${priceLow} USD. ⭐ 5.0 · 200+ reviews · ICT licensed.`,
     url: `${siteConfig.siteUrl}/costa-rica-airport-transfers`,
     siteName: siteConfig.name,
     type: "website",
@@ -80,29 +88,50 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Costa Rica Airport Transfers from $125 | SJO & LIR",
+    title: `Costa Rica Airport Transfers from $${priceLow} | SJO & LIR`,
     description:
-      "Private door-to-door airport transfers from SJO and LIR. Meet & greet, flight tracking. From $125 USD. ⭐ 5.0 · 200+ reviews.",
+      `Private door-to-door airport transfers from SJO and LIR. Meet & greet, flight tracking. From $${priceLow} USD. ⭐ 5.0 · 200+ reviews.`,
     images: [siteConfig.ogImage],
   },
-};
+});
 
 export const revalidate = 86400;
 
-// Real routes + prices from the DB (all indexable, live at /private-shuttle/).
-// Mix of both airports and a price range so the table shows the cheapest
-// LIR hop through the longest SJO cross-country transfer.
+// Rutas reales (todas indexables, viven en /private-shuttle/). Mezcla de ambos
+// aeropuertos, del salto corto desde LIR al cruce largo desde SJO.
+//
+// El precio NO va aquí: se lee de la tabla `routes` al construir la página
+// (loadAirportRoutes), que es la misma que usa el cotizador. Diego 2026-12-13:
+// los números escritos a mano quedaron viejos (Papagayo decía $110 y valía
+// $125; SJO→Tamarindo decía $345 y valía $380) y la página contradecía al
+// cotizador. `fallbackPrice` es el precio vigente al escribir esto y solo se
+// usa si Supabase no responde en el build.
 const AIRPORT_ROUTES = [
-  { airport: "LIR (Liberia)", to: "Papagayo Peninsula", price: 110, duration: "1.5 h", slug: "lir-to-papagayo" },
-  { airport: "LIR (Liberia)", to: "Tamarindo", price: 135, duration: "1.5 h", slug: "lir-liberia-int-airport-to-tamarindo" },
-  { airport: "LIR (Liberia)", to: "Conchal", price: 135, duration: "1.5 h", slug: "lir-liberia-int-airport-to-conchal" },
-  { airport: "SJO (San José)", to: "La Fortuna (Arenal)", price: 220, duration: "3 h", slug: "sjo-to-la-fortuna" },
-  { airport: "SJO (San José)", to: "Manuel Antonio", price: 220, duration: "3 h", slug: "sjo-to-manuel-antonio" },
-  { airport: "SJO (San José)", to: "Monteverde", price: 220, duration: "3 h", slug: "sjo-to-monteverde" },
-  { airport: "LIR (Liberia)", to: "La Fortuna (Arenal)", price: 225, duration: "3 h", slug: "lir-to-la-fortuna" },
-  { airport: "SJO (San José)", to: "Puerto Viejo", price: 320, duration: "4.5 h", slug: "sjo-to-puerto-viejo" },
-  { airport: "SJO (San José)", to: "Tamarindo", price: 345, duration: "5 h", slug: "sjo-to-tamarindo" },
+  { airport: "LIR (Liberia)", to: "Papagayo Peninsula", fallbackPrice: 125, duration: "1.5 h", slug: "lir-to-papagayo" },
+  { airport: "LIR (Liberia)", to: "Tamarindo", fallbackPrice: 150, duration: "1.5 h", slug: "lir-liberia-int-airport-to-tamarindo" },
+  { airport: "LIR (Liberia)", to: "Conchal", fallbackPrice: 150, duration: "1.5 h", slug: "lir-liberia-int-airport-to-conchal" },
+  { airport: "SJO (San José)", to: "La Fortuna (Arenal)", fallbackPrice: 225, duration: "3 h", slug: "sjo-to-la-fortuna" },
+  { airport: "SJO (San José)", to: "Manuel Antonio", fallbackPrice: 230, duration: "3 h", slug: "sjo-to-manuel-antonio" },
+  { airport: "SJO (San José)", to: "Monteverde", fallbackPrice: 230, duration: "3 h", slug: "sjo-to-monteverde" },
+  { airport: "LIR (Liberia)", to: "La Fortuna (Arenal)", fallbackPrice: 225, duration: "3 h", slug: "lir-to-la-fortuna" },
+  { airport: "SJO (San José)", to: "Puerto Viejo", fallbackPrice: 330, duration: "4.5 h", slug: "sjo-to-puerto-viejo" },
+  { airport: "SJO (San José)", to: "Tamarindo", fallbackPrice: 380, duration: "5 h", slug: "sjo-to-tamarindo" },
 ];
+
+type AirportRow = (typeof AIRPORT_ROUTES)[number] & { price: number };
+
+async function loadAirportRoutes(): Promise<{ rows: AirportRow[]; priceLow: number; priceHigh: number }> {
+  const prices = await getRoutePricesBySlugs(AIRPORT_ROUTES.map((r) => r.slug));
+  const rows = AIRPORT_ROUTES.map((r) => ({
+    ...r,
+    price: prices.get(r.slug)?.precio1a6 ?? r.fallbackPrice,
+  }));
+  return {
+    rows,
+    priceLow: Math.min(...rows.map((r) => r.price)),
+    priceHigh: Math.max(...rows.map((r) => r.price)),
+  };
+}
 
 const INCLUDED_FEATURES = [
   { icon: Plane, label: "Meet & greet at arrivals — your driver waits curbside with a name sign" },
@@ -147,10 +176,12 @@ const VEHICLES = [
 
 // Single source of truth for the on-page accordion AND the FAQPage JSON-LD —
 // Google requires the structured answer to match the visible text verbatim.
-const FAQS = [
+// Los montos salen de la misma tabla de precios de la página, para que la
+// respuesta nunca contradiga lo que el visitante ve dos secciones más arriba.
+const buildFaqs = (priceLow: number, priceHigh: number) => [
   {
     q: "How much does an airport transfer cost in Costa Rica?",
-    a: "Costa Rica airport transfers start at $125 USD per vehicle for the shortest routes (e.g. LIR Airport to Papagayo Peninsula) and range up to ~$375 USD for the longest cross-country transfers (e.g. SJO Airport to Santa Teresa). Most popular airport routes are between $135 and $345. The price is per vehicle, not per person, so 1 to 5 passengers pay the same in a standard van.",
+    a: `Costa Rica airport transfers start at $${priceLow} USD per vehicle for the shortest routes (e.g. LIR Airport to Papagayo Peninsula) and range up to $${priceHigh} USD for the longest cross-country transfers (e.g. SJO Airport to Tamarindo). The price is per vehicle, not per person, so 1 to 5 passengers pay the same in a standard van.`,
   },
   {
     q: "Which airport should I fly into — SJO or LIR?",
@@ -186,13 +217,14 @@ const FAQS = [
   },
 ];
 
-const PRICE_LOW = Math.min(...AIRPORT_ROUTES.map((r) => r.price));
-const PRICE_HIGH = Math.max(...AIRPORT_ROUTES.map((r) => r.price));
-
 export default async function CostaRicaAirportTransfersPage() {
-  const google = await getGoogleReviews();
+  const [google, { rows: airportRoutes, priceLow: PRICE_LOW, priceHigh: PRICE_HIGH }] = await Promise.all([
+    getGoogleReviews(),
+    loadAirportRoutes(),
+  ]);
   const reviewCount = google.count;
   const rating = google.rating;
+  const FAQS = buildFaqs(PRICE_LOW, PRICE_HIGH);
 
   const pageUrl = `${siteConfig.siteUrl}/costa-rica-airport-transfers`;
   const jsonLd = {
@@ -230,7 +262,7 @@ export default async function CostaRicaAirportTransfersPage() {
           priceCurrency: "USD",
           lowPrice: PRICE_LOW,
           highPrice: PRICE_HIGH,
-          offerCount: AIRPORT_ROUTES.length,
+          offerCount: airportRoutes.length,
         },
       },
       {
@@ -282,7 +314,7 @@ export default async function CostaRicaAirportTransfersPage() {
             Private door-to-door transfers from{" "}
             <strong className="text-slate-900">SJO</strong> and{" "}
             <strong className="text-slate-900">LIR</strong> airports from{" "}
-            <strong className="text-slate-900">$125 USD</strong>. Meet &amp; greet at
+            <strong className="text-slate-900">${PRICE_LOW} USD</strong>. Meet &amp; greet at
             arrivals, flight tracking, and your own bilingual driver. One flat
             price per vehicle — not per person.
           </p>
@@ -373,7 +405,7 @@ export default async function CostaRicaAirportTransfersPage() {
                 </tr>
               </thead>
               <tbody>
-                {AIRPORT_ROUTES.map((r) => (
+                {airportRoutes.map((r) => (
                   <tr
                     key={`${r.airport}-${r.to}`}
                     className="border-b border-slate-200 hover:bg-orange-50 transition-colors"
@@ -570,7 +602,7 @@ export default async function CostaRicaAirportTransfersPage() {
               </h3>
               <p className="text-slate-600">
                 <strong className="text-slate-900">Best for groups of 2+, families, first-time visitors.</strong>{" "}
-                Meet &amp; greet, direct door-to-door, flight tracking. From $125.
+                Meet &amp; greet, direct door-to-door, flight tracking. From ${PRICE_LOW}.
                 Same total price for 1 or 5 passengers.
               </p>
             </div>
