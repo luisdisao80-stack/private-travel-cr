@@ -40,7 +40,7 @@ export const siteConfig = {
     founder: "Diego Salas Oviedo",
     rating: {
       googleStars: 5.0,
-      googleReviews: 200,
+      googleReviews: 326,
       tripAdvisorStars: 5.0,
       tripAdvisorReviews: 27,
     },

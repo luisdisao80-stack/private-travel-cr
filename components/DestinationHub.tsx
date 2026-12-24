@@ -201,7 +201,7 @@ export default async function DestinationHub({
               </h2>
             </div>
             <p className="text-slate-500 text-sm mb-6">
-              Rated 5.0 stars across 200+ Google and TripAdvisor reviews.
+              Rated {siteConfig.business.rating.googleStars.toFixed(1)} stars across {siteConfig.business.rating.googleReviews}+ Google and TripAdvisor reviews.
             </p>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
               {reviews.map((r) => (

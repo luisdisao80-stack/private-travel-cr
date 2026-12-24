@@ -2,6 +2,7 @@ import { Star, Quote } from "lucide-react";
 import { getRouteReviews } from "@/lib/reviews-data";
 import { getGoogleReviews } from "@/lib/google-reviews";
 import { getRouteOwnReviews, formatReviewDate } from "@/lib/route-reviews";
+import { siteConfig } from "@/lib/site-config";
 
 /**
  * Route-page social proof.
@@ -82,7 +83,7 @@ export default async function RouteReviews({
         </h2>
       </div>
       <p className="text-slate-500 text-sm mb-6">
-        Rated 5.0 stars across 200+ Google and TripAdvisor reviews.
+        Rated {siteConfig.business.rating.googleStars.toFixed(1)} stars across {siteConfig.business.rating.googleReviews}+ Google and TripAdvisor reviews.
       </p>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">

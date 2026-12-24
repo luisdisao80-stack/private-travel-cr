@@ -20,7 +20,7 @@ type Props = {
  * AggregateRating (Search Console lo marcaba como "Invalid object type").
  * Product sí está en la lista de tipos admitidos para el fragmento de
  * valoraciones, así que el precio real de la tabla `routes` y la nota 5.0
- * con 200+ reseñas de Google viajan juntos en el mismo objeto.
+ * con las 326+ reseñas de Google (siteConfig) viajan juntos en el mismo objeto.
  *
  * El rating agregado es el del negocio (siteConfig.business.rating), igual
  * que en el LocalBusiness del sitio; cuando Diego pegue reseñas reales de la
