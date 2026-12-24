@@ -2,6 +2,7 @@
 title: "Best Places to Eat in La Fortuna, Costa Rica: A Local Driver's Guide"
 description: "From sodas with $8 casados to volcano-view fine dining — the La Fortuna restaurants our drivers actually recommend to guests, with prices, what to order, and when to go."
 date: "2026-05-12"
+updated: "2026-12-24"
 author: "Diego Salas Oviedo"
 category: "Travel Tips"
 readTime: 13
@@ -216,7 +217,7 @@ Most of these spots are within a 5-minute walk of La Fortuna's central park. Don
 
 Benedictus Steakhouse, Selva Rústica, Café Mediterráneo, and Que Rico Arenal are a 5–15 minute drive out of town. If you're at a hotel like Tabacón, Nayara, or The Springs, your hotel can call a local taxi (typically $8–15 each way), or just ask your shuttle driver to add it as a quick stop on your transfer day.
 
-If you're arriving from **SJO airport** or **LIR airport** and want us to recommend a dinner stop on the way in, let your driver know — most of these places are an easy detour, and it's a great way to break a long transfer day.
+If you're arriving on our [private shuttle from San José Airport to La Fortuna](/private-shuttle/sjo-to-la-fortuna) or the [private shuttle from Liberia Airport to La Fortuna](/private-shuttle/lir-to-la-fortuna) and want us to recommend a dinner stop on the way in, let your driver know — most of these places are an easy detour, and it's a great way to break a long transfer day.
 
 ## FAQ
 
@@ -246,9 +247,9 @@ Yes, and the scene has gotten much better in the last five years. **Organico** a
 
 Getting to La Fortuna in the first place — the two routes almost everyone takes:
 
-- **[SJO Airport → La Fortuna](/private-shuttle/sjo-to-la-fortuna)** — 3 hours, $220 per vehicle
+- **[SJO Airport → La Fortuna](/private-shuttle/sjo-to-la-fortuna)** — 3 hours, $225 per vehicle
 - **[LIR Airport → La Fortuna](/private-shuttle/lir-to-la-fortuna)** — 3 hours, $225 per vehicle
 
 Already in the country? [Monteverde → La Fortuna](/private-shuttle/monteverde-to-la-fortuna), [Tamarindo → La Fortuna](/private-shuttle/tamarindo-to-la-fortuna), and [Manuel Antonio → La Fortuna](/private-shuttle/manuel-antonio-quepos-to-la-fortuna) are our most-booked inland connections.
 
-[Book a private shuttle to La Fortuna →](/routes)
+[See every private shuttle to La Fortuna →](/shuttle-to/la-fortuna)

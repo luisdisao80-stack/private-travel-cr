@@ -2,6 +2,7 @@
 title: "Manuel Antonio vs Tamarindo: Which Costa Rica Beach Is Right for You?"
 description: "Two of Costa Rica's most popular beach towns, side by side. Vibe, wildlife, surf, food, distance from airports — pick the one that matches your trip."
 date: "2026-05-16"
+updated: "2026-12-24"
 author: "Diego Salas Oviedo"
 category: "Travel Tips"
 readTime: 8
@@ -59,8 +60,8 @@ Both have great food. The styles differ:
 | SJO (San José airport) | 3 hours | 5 hours |
 | LIR (Liberia airport) | 5 hours 30 min | 1 hour 30 min |
 
-If you're flying into **SJO**, Manuel Antonio is much closer.
-If you're flying into **LIR**, Tamarindo is much closer.
+If you're flying into **SJO**, Manuel Antonio is much closer — the [private shuttle from San José Airport to Manuel Antonio](/private-shuttle/sjo-to-manuel-antonio) is a 3-hour drive, and the [shuttle from Manuel Antonio back to San José Airport](/private-shuttle/manuel-antonio-quepos-to-sjo-juan-santamaria-int-airport) is the same 3 hours for the flight home.
+If you're flying into **LIR**, Tamarindo is much closer — the [private shuttle from Liberia Airport to Tamarindo](/private-shuttle/lir-liberia-int-airport-to-tamarindo) takes about 1 hour 15 minutes.
 
 This often decides the trip on its own.
 
@@ -95,7 +96,7 @@ A typical 4-night trip for two:
 
 Yes — but they're 5 hours apart by road. We do this combination trip a couple of times a week. The drive is along the Pacific (some scenic stretches, some highway) and you can stop at Jaco or Dominical along the way for lunch.
 
-A common 7–10 day itinerary is: SJO → La Fortuna (3 nights) → Manuel Antonio (3 nights) → Tamarindo (3 nights) → LIR out. We handle each shuttle leg separately or as a multi-stop booking — the two inland connectors most guests ask about are the [La Fortuna to Manuel Antonio shuttle](/private-shuttle/la-fortuna-to-manuel-antonio) and the [La Fortuna to Tamarindo shuttle](/private-shuttle/la-fortuna-to-tamarindo).
+A common 7–10 day itinerary is: SJO → La Fortuna (3 nights, via the [private shuttle from San José Airport to La Fortuna](/private-shuttle/sjo-to-la-fortuna)) → Manuel Antonio (3 nights) → Tamarindo (3 nights) → LIR out. We handle each shuttle leg separately or as a multi-stop booking — the two inland connectors most guests ask about are the [La Fortuna to Manuel Antonio shuttle](/private-shuttle/la-fortuna-to-manuel-antonio) and the [La Fortuna to Tamarindo shuttle](/private-shuttle/la-fortuna-to-tamarindo).
 
 ## Our take
 

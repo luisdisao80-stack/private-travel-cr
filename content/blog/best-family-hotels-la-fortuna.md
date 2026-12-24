@@ -2,6 +2,7 @@
 title: "Best Family Hotels in La Fortuna Costa Rica 2026 (Local Dad Picks)"
 description: "A Costa Rican dad who moves 800 families a year picks the 10 best family hotels in La Fortuna for 2026. Pools, kids' clubs, volcano views, price per night."
 date: "2026-07-05"
+updated: "2026-12-24"
 author: "Diego Salas Oviedo"
 category: "Family Travel"
 readTime: 11
@@ -177,10 +178,10 @@ Private garden bungalows with unobstructed volcano views for a very reasonable p
 
 ## Getting to your hotel from the airport
 
-Most families arrive at [San Jose Airport (SJO)](/private-shuttle/sjo-to-la-fortuna) — the drive to La Fortuna is about **3 hours**. Alternative is [Liberia Airport (LIR)](/private-shuttle/lir-to-la-fortuna), also 3 hours through Guanacaste.
+Most families arrive at San José Airport (SJO) and take our [private shuttle from San José Airport to La Fortuna](/private-shuttle/sjo-to-la-fortuna) — about **3 hours**. The alternative is Liberia Airport (LIR) with the [private shuttle from Liberia Airport to La Fortuna](/private-shuttle/lir-to-la-fortuna), also 3 hours through Guanacaste.
 
 Private shuttle is what most of my families book:
-- **[SJO → La Fortuna: $220](/private-shuttle/sjo-to-la-fortuna)** per vehicle (1–5 pax, larger vans available)
+- **[SJO → La Fortuna: $225](/private-shuttle/sjo-to-la-fortuna)** per vehicle (1–5 pax, larger vans available)
 - **[LIR → La Fortuna: $225](/private-shuttle/lir-to-la-fortuna)** per vehicle
 
 Free child seats (infant, convertible, booster) on every booking — Costa Rica law requires them under age 12 and we include them at no cost. Flight tracking is standard so if your flight is late your driver waits.

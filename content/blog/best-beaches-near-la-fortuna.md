@@ -2,6 +2,7 @@
 title: "Best Beaches Near La Fortuna: An Honest Guide (2026)"
 description: "La Fortuna is inland — there are no real beaches nearby. But here are the closest options (3h to 5h away) and how to plan a volcano + beach combo trip."
 date: "2026-06-04"
+updated: "2026-12-24"
 author: "Diego Salas Oviedo"
 category: "Travel Guide"
 readTime: 11
@@ -91,6 +92,16 @@ If you want **a completely different Costa Rica**, head east. Puerto Viejo and n
 - **Honest take:** Puerto Viejo + La Fortuna is the **secret combo** that experienced travelers do. Most first-timers go La Fortuna + Pacific.
 - **Shuttle:** Direct [La Fortuna to Puerto Viejo](/private-shuttle/la-fortuna-to-puerto-viejo) — 5 hours, one driver, no transfers.
 
+## 7. Papagayo Peninsula / Playa Hermosa — the resort option (~3.5 hours)
+
+The Papagayo Peninsula is where Guanacaste's big resorts are (Four Seasons, Andaz, Planet Hollywood), and Playa Hermosa right next to it is a calm, swimmable bay with a handful of smaller hotels. It's the beach we drive to most often for guests who booked a resort and want the volcano first.
+
+- **Drive time:** ~3.5 hours from La Fortuna, and only about 30 minutes from Liberia airport (LIR) — handy for the flight home.
+- **What it's good for:** Resort stays, calm water, families who want everything in one place.
+- **What it's not good for:** Walking around a town or restaurant-hopping — you mostly stay inside the resort.
+- **Honest take:** If you're already booked at a Papagayo resort, this is the easiest combo with La Fortuna: volcano first, then the drive down to the coast and a short hop to LIR.
+- **Shuttle:** [La Fortuna to Papagayo Peninsula](/private-shuttle/la-fortuna-to-papagayo), about 3.5 hours.
+
 ## The "in-town beach" alternative: Lake Arenal
 
 If you really want a swim-and-relax day **while you're in La Fortuna**, the closest thing is Lake Arenal. It's a massive freshwater lake at the base of the volcano, formed by a hydroelectric dam in the 1970s.
@@ -108,7 +119,7 @@ The single most popular trip pattern I drive is **San José → La Fortuna → a
 
 ### Option A: SJO → La Fortuna → Manuel Antonio → SJO (7 days)
 
-The easiest first-trip combo. Fly into SJO, take a [3-hour shuttle to La Fortuna](/private-shuttle/sjo-to-la-fortuna), spend 3 nights with the volcano. Then 4–5 hours south to Manuel Antonio, 3–4 nights there. Shuttle back to SJO (3 hours) for the flight home.
+The easiest first-trip combo. Fly into SJO, take the [private shuttle from San José Airport to La Fortuna](/private-shuttle/sjo-to-la-fortuna) (3 hours), spend 3 nights with the volcano. Then the [private shuttle from La Fortuna to Manuel Antonio](/private-shuttle/la-fortuna-to-manuel-antonio) south for 3–4 nights there. The [shuttle from Manuel Antonio back to San José Airport](/private-shuttle/manuel-antonio-quepos-to-sjo-juan-santamaria-int-airport) takes 3 hours for the flight home.
 
 - **Total in-vehicle time:** ~10 hours over the whole week. Manageable.
 - **What you see:** Volcano, hot springs, waterfalls, jungle hikes, monkeys, sloths, Pacific beach.
@@ -117,9 +128,9 @@ The easiest first-trip combo. Fly into SJO, take a [3-hour shuttle to La Fortuna
 
 If you can fly into SJO and out of LIR (or vice-versa), this is the cleanest route. No backtracking.
 
-- Fly into SJO → 3h shuttle to La Fortuna → 3 nights.
-- 3.5h shuttle to Tamarindo or Conchal → 3 nights.
-- ~1h shuttle to LIR for the flight home.
+- Fly into SJO → [3h private shuttle to La Fortuna](/private-shuttle/sjo-to-la-fortuna) → 3 nights.
+- Private shuttle from La Fortuna to [Tamarindo](/private-shuttle/la-fortuna-to-tamarindo) or [Conchal](/private-shuttle/la-fortuna-to-conchal) → 3 nights.
+- ~1h shuttle to LIR ([Tamarindo → LIR](/private-shuttle/tamarindo-to-lir-liberia-int-airport) or [Conchal → LIR](/private-shuttle/conchal-to-lir-liberia-int-airport)) for the flight home.
 
 ### Option C: SJO → La Fortuna → Puerto Viejo → SJO (10 days)
 
@@ -131,9 +142,11 @@ For travelers who want both coasts. La Fortuna for the volcano, then 5 hours eas
 
 A lot of people fly into Liberia first because they want the beach right away after a long flight. Totally legitimate.
 
-- Fly into LIR → 1h shuttle to Tamarindo → 3 nights.
-- 3.5h shuttle to La Fortuna → 3 nights.
-- 3h shuttle to SJO for the flight home.
+- Fly into LIR → [1h shuttle to Tamarindo](/private-shuttle/lir-liberia-int-airport-to-tamarindo) → 3 nights.
+- [Shuttle from Tamarindo to La Fortuna](/private-shuttle/tamarindo-to-la-fortuna) → 3 nights.
+- [3h shuttle from La Fortuna to SJO](/private-shuttle/la-fortuna-to-sjo) for the flight home.
+
+Prefer the volcano first even when you land in Liberia? The [private shuttle from Liberia Airport to La Fortuna](/private-shuttle/lir-to-la-fortuna) is also about 3 hours; finish on the Guanacaste beaches and fly out of LIR again.
 
 For more detailed planning, see our [Costa Rica 7-day itinerary](/blog/costa-rica-7-day-itinerary).
 
@@ -163,7 +176,7 @@ Jacó on the Central Pacific is the closest at ~3 hours. But Manuel Antonio (~4.
 You can drive to Jacó in 3 hours each way, but that's 6+ hours in a car for 4 hours on a beach. Not recommended. Better to overnight at the beach.
 
 **How long does it take to drive from La Fortuna to Tamarindo?**
-About 3.5 hours via the road through Cañas. We drive this route weekly.
+About 3.5 hours via the road through Cañas. We drive this route weekly — see the [La Fortuna to Tamarindo private shuttle](/private-shuttle/la-fortuna-to-tamarindo) for current pricing.
 
 **Is Lake Arenal a good substitute for a beach?**
 It's a beautiful freshwater lake but not a beach in the sand-and-waves sense. Good for kayaking, paddleboarding, or a sunset boat tour, not for a typical beach day.
