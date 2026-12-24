@@ -144,6 +144,14 @@ const ROUTE_EDITORIAL: Record<string, RouteEditorial> = {
           "If you book with us, just tell your driver when you want to stop. Quick stops are included; longer visits such as the Sarchí craft town or a sloth sanctuary can be added as a VIP stop when you book.",
         ],
       },
+      {
+        heading: "Flying into Liberia (LIR) instead?",
+        paragraphs: [
+          "La Fortuna sits almost exactly between the two international airports: **about 3 hours from San José (SJO)** and **about 3 hours from Liberia (LIR)**. There is no airport in La Fortuna itself, so the choice comes down to the rest of your trip.",
+          "If La Fortuna is your only or first stop, **SJO is the easier airport** — far more flights, and the drive through Sarchí and Zarcero is the one described above. If you are combining the volcano with the Guanacaste beaches (Tamarindo, Conchal, Papagayo), **fly into LIR**: the beaches are 1 to 1.5 hours from Liberia instead of 4 to 5 hours from San José, and the Liberia drive comes in around Lake Arenal via Cañas and Tilarán. See our [Liberia Airport to La Fortuna shuttle](/private-shuttle/lir-to-la-fortuna) for that route and its price.",
+          "Many travelers do both: land at one airport, leave from the other. We quote each leg separately, so an open-jaw itinerary costs no extra.",
+        ],
+      },
     ],
   },
 

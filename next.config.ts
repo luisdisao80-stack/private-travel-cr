@@ -68,6 +68,14 @@ const nextConfig: NextConfig = {
       { source: "/blog/la-fortuna-to-monteverde", destination: "/private-shuttle/la-fortuna-to-monteverde", permanent: true },
       { source: "/blog/liberia-airport-to-tamarindo", destination: "/private-shuttle/lir-liberia-int-airport-to-tamarindo", permanent: true },
 
+      // ---- /airport-to-la-fortuna fusionada con la ruta SJO -> La Fortuna (2026-12-24) ----
+      // Landing estatica de 2026-06-23 que duplicaba la ruta mas vendida con
+      // precios escritos a mano ($220, ya desactualizados). En 28 dias de GSC
+      // tuvo 0 impresiones mientras /private-shuttle/sjo-to-la-fortuna
+      // flotaba en la posicion ~42: dos URLs para la misma busqueda. El bloque
+      // "SJO o LIR?" vive ahora en lib/route-editorial.ts (sjo-to-la-fortuna).
+      { source: "/airport-to-la-fortuna", destination: "/private-shuttle/sjo-to-la-fortuna", permanent: true },
+
       // ---- Legacy blog URLs (the old site used /blog/post/<slug>) ----
       // Search Console (2026-06-05) showed several of these still
       // indexed with hundreds of impressions. Without these specific

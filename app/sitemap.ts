@@ -38,7 +38,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // (just below homepage) because each one targets a query cluster
     // worth 200-800 impressions/month.
     { url: `${baseUrl}/private-transportation-costa-rica`, changeFrequency: "weekly", priority: 0.95 },
-    { url: `${baseUrl}/airport-to-la-fortuna`, changeFrequency: "weekly", priority: 0.95 },
+    // /airport-to-la-fortuna was retired 2026-12-24 (301 to
+    // /private-shuttle/sjo-to-la-fortuna, see next.config.ts).
     // Airport-transfer query cluster (~2,900 impressions/mo, stuck on page 2
     // at pos 14-26 with ~0 clicks per GSC). Dedicated landing page added
     // 2026-08-08 to consolidate "Costa Rica airport transfers / SJO / LIR

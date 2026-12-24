@@ -3,6 +3,7 @@ import {
   LEGACY_BLOG_REDIRECTS,
   resolveLegacyRoute,
 } from "@/lib/legacy-redirects";
+import { POPULAR_ROUTE_SLUGS } from "@/lib/popular-route-slugs";
 
 // Two responsibilities:
 //   1. Block scraper bots that hammer the site without driving bookings
@@ -93,6 +94,21 @@ export function middleware(req: NextRequest) {
     !ALLOWED_CRAWLER_RE.test(ua)
   ) {
     return new NextResponse(null, { status: 403 });
+  }
+
+  // /routes/<slug> for a POPULAR pair → /private-shuttle/<slug>, real 308.
+  // app/routes/[slug]/page.tsx already calls permanentRedirect() for these,
+  // but in production that renders a soft "Redirecting…" 200 with noindex
+  // (GSC 2026-12-24 still listed /routes/sjo-to-la-fortuna as a 200 page
+  // competing with the canonical). Doing it at the edge gives Google a
+  // proper permanent redirect and skips the ISR lookup entirely. The slug
+  // set is static (lib/popular-route-slugs.ts, regenerated from the DB);
+  // anything not in it falls through to the page as before.
+  const routesMatch = pathname.match(/^\/routes\/([^/]+)\/?$/);
+  if (routesMatch && POPULAR_ROUTE_SLUGS.has(routesMatch[1])) {
+    const url = new URL("/private-shuttle/" + routesMatch[1], req.url);
+    url.search = req.nextUrl.search;
+    return NextResponse.redirect(url, 308);
   }
 
   // /costa-rica/transportation/<from>/<to>  → /routes/<slug> or /private-shuttle/<slug>
